@@ -187,7 +187,7 @@
       const entered = document.getElementById('app-password-input').value.trim();
       const app = APPS_CONFIG[selectedAppKey];
 
-      if (entered === app.password) {
+      if (entered === app.password) {sessionStorage.setItem(selectedAppKey + '_auth', 'true');
         window.location.href = app.url;
       } else {
         document.getElementById('password-error-msg').classList.remove('hidden');
