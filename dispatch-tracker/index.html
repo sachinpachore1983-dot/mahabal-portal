@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <script>
+    // Portal मधून पासवर्ड टाकून आल्याची खात्री (टेस्टिंगसाठी हवे असल्यास ही ओळ तात्पुरती कमेंट करू शकता)
+    if (sessionStorage.getItem('dispatch_tracker_auth') !== 'true') {
+      window.location.replace('https://sachinpachore1983-dot.github.io/mahabal-portal/');
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Production & Dispatch Tracker - Mahabal Metals</title>
+  <meta name="theme-color" content="#065f46">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS for Excel Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Firebase App & Firestore SDKs (v9 Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen pb-20">
+
+  <!-- Top Header -->
+  <header class="bg-emerald-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-3 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-2.5">
+        <div class="w-9 h-9 bg-emerald-700 rounded-xl flex items-center justify-center">
+          <i class="ph-bold ph-factory text-xl text-emerald-200"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold leading-tight">Production & Dispatch</h1>
+          <p id="current-user-badge" class="text-[11px] text-emerald-200 font-medium">लॉगिन: पाहुणे (View Only)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <!-- Incharge Notification Bell -->
+        <button onclick="openNotifications()" class="relative p-2 bg-emerald-800 hover:bg-emerald-700 rounded-xl transition">
+          <i class="ph-bold ph-bell text-lg"></i>
+          <span id="notif-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Role Login Button -->
+        <button onclick="openLoginModal()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl text-xs font-extrabold flex items-center space-x-1 transition">
+          <i class="ph-bold ph-user-circle"></i>
+          <span>लॉगिन</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile-First Navigation Tabs -->
+    <nav class="bg-emerald-950/60 border-t border-emerald-800">
+      <div class="max-w-6xl mx-auto px-2 flex overflow-x-auto no-scrollbar space-x-1 py-1.5 text-xs font-bold">
+        <button onclick="switchTab('ceo')" id="tab-ceo" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap bg-emerald-700 text-white">CEO डॅशबोर्ड</button>
+        <button onclick="switchTab('plant')" id="tab-plant" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap text-emerald-200 hover:bg-emerald-800">Plant Head</button>
+        <button onclick="switchTab('shop')" id="tab-shop" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap text-emerald-200 hover:bg-emerald-800">Shop Analysis</button>
+        <button onclick="switchTab('prod_entry')" id="tab-prod_entry" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap text-emerald-200 hover:bg-emerald-800">Prod. Entry</button>
+        <button onclick="switchTab('qual_entry')" id="tab-qual_entry" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap text-emerald-200 hover:bg-emerald-800">Quality Entry</button>
+        <button onclick="switchTab('master')" id="tab-master" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap text-amber-300 hover:bg-emerald-800">Master (Admin)</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-6xl mx-auto px-3 py-4 space-y-5">
+
+    <!-- 1. CEO DASHBOARD -->
+    <section id="view-ceo" class="view-section space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-800">CEO Executive Overview</h2>
+        <span id="ceo-alert-pill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">स्थिती: सामान्य</span>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-[11px] font-bold text-slate-500">Dispatch Plan vs Actual</p>
+          <p id="kpi-dispatch-pct" class="text-xl font-extrabold text-emerald-700 mt-1">0%</p>
+          <p id="kpi-dispatch-qty" class="text-[11px] text-slate-500 mt-0.5">0 / 0 नग</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-[11px] font-bold text-slate-500">एकूण आर्थिक नुकसान (₹)</p>
+          <p id="kpi-total-loss-rs" class="text-xl font-extrabold text-rose-600 mt-1">₹ 0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Prod + Rejection</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-[11px] font-bold text-slate-500">Rejection Loss (₹)</p>
+          <p id="kpi-rej-loss-rs" class="text-xl font-extrabold text-amber-600 mt-1">₹ 0</p>
+          <p id="kpi-rej-qty" class="text-[11px] text-slate-500 mt-0.5">0 नग रिजेक्ट</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <p class="text-[11px] font-bold text-slate-500">Immature (प्रलंबित)</p>
+          <p id="kpi-immature-count" class="text-xl font-extrabold text-blue-600 mt-1">0</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Incharge मंजुरी बाकी</p>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-xs font-extrabold text-slate-700 mb-3">Dispatch Plan vs Actual (Line-wise)</h3>
+          <canvas id="chart-ceo-dispatch" height="200"></canvas>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+          <h3 class="text-xs font-extrabold text-slate-700 mb-3">Rejection Trend (₹ व नग)</h3>
+          <canvas id="chart-ceo-rejection" height="200"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PLANT HEAD DASHBOARD -->
+    <section id="view-plant" class="view-section hidden space-y-4">
+      <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Plant Head - Losses & Action Monitoring</h2>
+
+      <!-- Loss Breakdown -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+        <h3 class="text-xs font-extrabold text-slate-700 mb-3">प्रमुख Production Losses (मिनिटे / कारणे)</h3>
+        <div id="plant-loss-bars" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Action Monitoring (CAPA) -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-slate-700">Action Monitoring (CAPA)</h3>
+          <button onclick="openActionModal()" class="px-3 py-1.5 bg-emerald-700 text-white rounded-xl text-xs font-bold">+ नवीन Action</button>
+        </div>
+        <div id="action-list" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- 3. SHOP LEVEL ANALYSIS -->
+    <section id="view-shop" class="view-section hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Shop Level Data Analysis</h2>
+        <button onclick="exportToExcel()" class="px-3 py-1.5 bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center space-x-1">
+          <i class="ph-bold ph-file-xls"></i>
+          <span>Excel डाउनलोड</span>
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 bg-white p-3 rounded-2xl border border-slate-200">
+        <select id="filter-line" onchange="renderShopTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs font-bold">
+          <option value="ALL">सर्व Lines</option>
+        </select>
+        <select id="filter-status" onchange="renderShopTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs font-bold">
+          <option value="ALL">सर्व Status</option>
+          <option value="Immature">फक्त Immature</option>
+          <option value="Approved">फक्त Approved</option>
+        </select>
+        <input type="date" id="filter-date" onchange="renderShopTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs font-bold col-span-2 sm:col-span-1">
+      </div>
+
+      <!-- Data Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-100 text-slate-600 font-extrabold">
+            <tr>
+              <th class="p-3">दिनांक / शिफ्ट</th>
+              <th class="p-3">Line / Part</th>
+              <th class="p-3">In / Prod / Disp</th>
+              <th class="p-3">Rej / Rework</th>
+              <th class="p-3">Status</th>
+              <th class="p-3">Action</th>
+            </tr>
+          </thead>
+          <tbody id="shop-table-body" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. PRODUCTION SUPERVISOR ENTRY -->
+    <section id="view-prod_entry" class="view-section hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-extrabold text-emerald-900 mb-1">Production Supervisor नोंद</h2>
+        <p id="prod-line-lock-msg" class="text-xs text-slate-500 mb-4">कृपया तुमचा लॉगिन निवडा.</p>
+
+        <form onsubmit="submitProdEntry(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1">दिनांक</label>
+              <input type="date" id="prod-date" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">शिफ्ट</label>
+              <select id="prod-shift" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+                <option value="Shift 1">Shift 1</option>
+                <option value="Shift 2">Shift 2</option>
+                <option value="Shift 3">Shift 3</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1">Line निवडा (Assigned)</label>
+              <select id="prod-line" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Part निवडा</label>
+              <select id="prod-part" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-bold mb-1">Incoming स्टॉक</label>
+              <input type="number" id="prod-incoming" min="0" required value="0" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Production Qty</label>
+              <input type="number" id="prod-qty" min="0" required value="0" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Dispatch Qty</label>
+              <input type="number" id="prod-dispatch" min="0" required value="0" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            </div>
+          </div>
+
+          <!-- 11 Loss Categories -->
+          <div class="pt-2 border-t border-slate-100">
+            <label class="block font-extrabold text-slate-700 mb-2">शिफ्टमधील लॉसेस (मिनिटे / Qty):</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="prod-losses-inputs"></div>
+          </div>
+
+          <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-extrabold text-sm shadow transition">
+            सबमिट करा (Immature म्हणून सेव्ह होईल)
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 5. QUALITY SUPERVISOR ENTRY -->
+    <section id="view-qual_entry" class="view-section hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-base font-extrabold text-blue-900 mb-1">Quality Supervisor नोंद</h2>
+        <p id="qual-line-lock-msg" class="text-xs text-slate-500 mb-4">कृपया तुमचा लॉगिन निवडा.</p>
+
+        <form onsubmit="submitQualEntry(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1">दिनांक</label>
+              <input type="date" id="qual-date" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Line निवडा (Assigned)</label>
+              <select id="qual-line" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">Part निवडा</label>
+            <select id="qual-part" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold mb-1">Rejection Qty</label>
+              <input type="number" id="qual-rej-qty" min="0" required value="0" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Rework Qty</label>
+              <input type="number" id="qual-rew-qty" min="0" required value="0" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">Rejection Category</label>
+            <select id="qual-rej-cat" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+              <option value="Tool">Tool</option>
+              <option value="Fixture">Fixture</option>
+              <option value="Offset issue">Offset issue</option>
+              <option value="Operator issue">Operator issue</option>
+              <option value="Inspector issue">Inspector issue</option>
+              <option value="Checking gauges issue">Checking gauges issue</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">Rejection सविस्तर तपशील (Details)</label>
+            <textarea id="qual-rej-details" rows="2" placeholder="नेमका प्रॉब्लेम लिहा..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-extrabold text-sm shadow transition">
+            Quality डेटा सबमिट करा (Immature)
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 6. MASTER LIST (ADMIN ONLY) -->
+    <section id="view-master" class="view-section hidden space-y-4">
+      <div id="master-locked-msg" class="bg-amber-50 border border-amber-300 p-5 rounded-2xl text-center space-y-2">
+        <i class="ph-bold ph-lock-key text-3xl text-amber-600"></i>
+        <h3 class="text-sm font-extrabold text-amber-900">फक्त Admin साठी राखीव</h3>
+        <p class="text-xs text-amber-700">Master List बदलण्यासाठी वरच्या 'लॉगिन' बटणावर क्लिक करून Admin पासवर्ड (`ADMIN@2026`) टाका.</p>
+      </div>
+
+      <div id="master-content" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-800">१. Part Master & Schedule जोडा</h3>
+          <form onsubmit="addMasterPart(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <input type="text" id="m-part-no" placeholder="Part No" required class="bg-slate-50 border rounded-xl p-2 font-bold">
+            <input type="text" id="m-part-name" placeholder="Part Name" required class="bg-slate-50 border rounded-xl p-2 font-bold">
+            <input type="number" id="m-part-rate" placeholder="Rate (₹)" required class="bg-slate-50 border rounded-xl p-2 font-bold">
+            <input type="number" id="m-part-sched" placeholder="Monthly Plan" required class="bg-slate-50 border rounded-xl p-2 font-bold">
+            <button type="submit" class="col-span-2 sm:col-span-4 py-2 bg-emerald-700 text-white rounded-xl font-bold">+ Part जोडा</button>
+          </form>
+          <div id="master-parts-list" class="text-xs space-y-1 max-h-40 overflow-y-auto"></div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-800">२. Supervisor व Line Assignment</h3>
+          <form onsubmit="addMasterUser(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+            <input type="text" id="m-user-name" placeholder="Supervisor नाव" required class="bg-slate-50 border rounded-xl p-2 font-bold">
+            <select id="m-user-role" class="bg-slate-50 border rounded-xl p-2 font-bold">
+              <option value="ProdSup">Prod. Supervisor</option>
+              <option value="QualSup">Quality Supervisor</option>
+              <option value="Incharge">Incharge</option>
+            </select>
+            <input type="text" id="m-user-line" placeholder="Assigned Line (उदा. VW-1)" required class="bg-slate-50 border rounded-xl p-2 font-bold">
+            <input type="text" id="m-user-incharge" placeholder="Incharge नाव" required class="bg-slate-50 border rounded-xl p-2 font-bold">
+            <button type="submit" class="py-2 bg-blue-700 text-white rounded-xl font-bold">+ जोडा</button>
+          </form>
+          <div id="master-users-list" class="text-xs space-y-1 max-h-40 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Login Modal -->
+  <div id="modal-login" class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-extrabold text-sm">युजर लॉगिन निवडा</h3>
+        <button onclick="closeModal('modal-login')" class="text-xl font-bold">&times;</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <select id="login-user-select" class="w-full bg-slate-50 border rounded-xl p-2.5 font-bold">
+          <option value="ADMIN">Admin (Sachin - Master Edit)</option>
+        </select>
+        <input type="password" id="login-pin" placeholder="पासवर्ड (Admin साठी ADMIN@2026)" class="w-full bg-slate-50 border rounded-xl p-2.5 font-bold">
+        <button onclick="performLogin()" class="w-full py-2.5 bg-emerald-700 text-white rounded-xl font-extrabold">लॉगिन करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incharge Notifications Modal -->
+  <div id="modal-notifs" class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 max-h-[80vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-extrabold text-sm">प्रलंबित मंजुरी (Immature नोंदी)</h3>
+        <button onclick="closeModal('modal-notifs')" class="text-xl font-bold">&times;</button>
+      </div>
+      <div id="notif-list" class="space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. FIREBASE CONFIGURATION (येथे तुमचा जुना Config टाका)
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyADdWPJFZY3m1Rlz2T52GSJTw5zKD_Ql-E",
+      authDomain: "jd-audit-pro-mmpl.firebaseapp.com",
+      projectId: "jd-audit-pro-mmpl",
+      storageBucket: "jd-audit-pro-mmpl.firebasestorage.app",
+      messagingSenderId: "541551947854",
+      appId: "1:541551947854:web:23229d54d43386d7bd931f",
+      measurementId: "G-W5WN5QP912"
+    };
+    let db = null;
+    try {
+      if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+      }
+    } catch (e) { console.log("Local mode active"); }
+
+    // 11 Loss Categories
+    const LOSS_CATEGORIES = [
+      "Break Down", "No load", "No operator", "Tool short", "Tool change",
+      "Setting / setup change", "Fixture", "Robot", "Quality issue", "Other", "No plan"
+    ];
+
+    // App State (LocalStorage fallback + Firebase sync)
+    let masterParts = JSON.parse(localStorage.getItem('mm_parts')) || [
+      { no: "P-101", name: "Bracket Housing", rate: 450, sched: 2000 },
+      { no: "P-102", name: "Differential Case", rate: 1200, sched: 1500 }
+    ];
+    let masterUsers = JSON.parse(localStorage.getItem('mm_users')) || [
+      { name: "Ramesh (Prod)", role: "ProdSup", line: "VW-1", incharge: "Sunil" },
+      { name: "Suresh (Qual)", role: "QualSup", line: "VW-1", incharge: "Sunil" },
+      { name: "Sunil", role: "Incharge", line: "VW-1", incharge: "Sunil" }
+    ];
+    let entries = JSON.parse(localStorage.getItem('mm_entries')) || [];
+    let actions = JSON.parse(localStorage.getItem('mm_actions')) || [];
+    let currentUser = { name: "Guest", role: "VIEW", line: "ALL" };
+
+    // Initialize UI
+    window.onload = () => {
+      document.getElementById('prod-date').valueAsDate = new Date();
+      document.getElementById('qual-date').valueAsDate = new Date();
+      renderLossInputs();
+      refreshDropdowns();
+      renderAll();
+    };
+
+    function renderLossInputs() {
+      const container = document.getElementById('prod-losses-inputs');
+      container.innerHTML = LOSS_CATEGORIES.map((cat, idx) => `
+        <div class="bg-slate-50 p-2 rounded-xl border border-slate-200">
+          <label class="block text-[10px] font-bold text-slate-600 truncate">${cat}</label>
+          <input type="number" id="loss-${idx}" min="0" value="0" class="w-full bg-white border rounded-lg p-1 text-xs font-bold mt-1">
+        </div>
+      `).join('');
+    }
+
+    function refreshDropdowns() {
+      const lines = [...new Set(masterUsers.map(u => u.line))];
+      const lineOpts = lines.map(l => `<option value="${l}">${l}</option>`).join('');
+      document.getElementById('filter-line').innerHTML = `<option value="ALL">सर्व Lines</option>` + lineOpts;
+
+      // Line Lock for Supervisors
+      const allowedLines = (currentUser.role === 'ProdSup' || currentUser.role === 'QualSup')
+        ? [currentUser.line] : lines;
+      const allowedOpts = allowedLines.map(l => `<option value="${l}">${l}</option>`).join('');
+
+      document.getElementById('prod-line').innerHTML = allowedOpts;
+      document.getElementById('qual-line').innerHTML = allowedOpts;
+
+      const partOpts = masterParts.map(p => `<option value="${p.no}">${p.no} - ${p.name}</option>`).join('');
+      document.getElementById('prod-part').innerHTML = partOpts;
+      document.getElementById('qual-part').innerHTML = partOpts;
+
+      // Login Select
+      document.getElementById('login-user-select').innerHTML =
+        `<option value="ADMIN">Admin (Sachin - Master Edit)</option>` +
+        masterUsers.map((u, i) => `<option value="${i}">${u.name} (${u.role} - ${u.line})</option>`).join('');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('view-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('bg-emerald-700', 'text-white'));
+      document.getElementById('tab-' + tabId).classList.add('bg-emerald-700', 'text-white');
+    }
+
+    function openLoginModal() { document.getElementById('modal-login').classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function performLogin() {
+      const val = document.getElementById('login-user-select').value;
+      const pin = document.getElementById('login-pin').value.trim();
+
+      if (val === 'ADMIN') {
+        if (pin !== 'ADMIN@2026') { alert('चुकीचा Admin पासवर्ड!'); return; }
+        currentUser = { name: "Sachin (Admin)", role: "ADMIN", line: "ALL" };
+        document.getElementById('master-locked-msg').classList.add('hidden');
+        document.getElementById('master-content').classList.remove('hidden');
+      } else {
+        currentUser = masterUsers[parseInt(val)];
+        document.getElementById('master-locked-msg').classList.remove('hidden');
+        document.getElementById('master-content').classList.add('hidden');
+      }
+
+      document.getElementById('current-user-badge').textContent = `लॉगिन: ${currentUser.name} (${currentUser.line})`;
+      document.getElementById('prod-line-lock-msg').textContent = `Assigned Line: ${currentUser.line}`;
+      document.getElementById('qual-line-lock-msg').textContent = `Assigned Line: ${currentUser.line}`;
+      closeModal('modal-login');
+      refreshDropdowns();
+      renderAll();
+    }
+
+    function submitProdEntry(e) {
+      e.preventDefault();
+      let losses = {};
+      LOSS_CATEGORIES.forEach((cat, idx) => {
+        losses[cat] = parseInt(document.getElementById(`loss-${idx}`).value) || 0;
+      });
+
+      const entry = {
+        id: Date.now(),
+        type: 'PROD',
+        date: document.getElementById('prod-date').value,
+        shift: document.getElementById('prod-shift').value,
+        line: document.getElementById('prod-line').value,
+        partNo: document.getElementById('prod-part').value,
+        incoming: parseInt(document.getElementById('prod-incoming').value) || 0,
+        prodQty: parseInt(document.getElementById('prod-qty').value) || 0,
+        dispQty: parseInt(document.getElementById('prod-dispatch').value) || 0,
+        rejQty: 0, rewQty: 0, rejCat: '-',
+        losses: losses,
+        status: 'Immature',
+        submittedBy: currentUser.name
+      };
+
+      saveEntry(entry);
+      alert('नोंद Immature म्हणून सेव्ह झाली! Incharge ला नोटिफिकेशन पाठवले आहे.');
+    }
+
+    function submitQualEntry(e) {
+      e.preventDefault();
+      const entry = {
+        id: Date.now(),
+        type: 'QUAL',
+        date: document.getElementById('qual-date').value,
+        shift: 'Quality',
+        line: document.getElementById('qual-line').value,
+        partNo: document.getElementById('qual-part').value,
+        incoming: 0, prodQty: 0, dispQty: 0,
+        rejQty: parseInt(document.getElementById('qual-rej-qty').value) || 0,
+        rewQty: parseInt(document.getElementById('qual-rew-qty').value) || 0,
+        rejCat: document.getElementById('qual-rej-cat').value,
+        rejDetails: document.getElementById('qual-rej-details').value,
+        losses: {},
+        status: 'Immature',
+        submittedBy: currentUser.name
+      };
+
+      saveEntry(entry);
+      alert('Quality नोंद Immature म्हणून सेव्ह झाली! Incharge ला नोटिफिकेशन पाठवले आहे.');
+    }
+
+    function saveEntry(entry) {
+      entries.unshift(entry);
+      localStorage.setItem('mm_entries', JSON.stringify(entries));
+      if (db) db.collection('daily_prod_dispatch').doc(String(entry.id)).set(entry);
+      renderAll();
+    }
+
+    function approveEntry(id) {
+      if (currentUser.role !== 'Incharge' && currentUser.role !== 'ADMIN') {
+        alert('फक्त Incharge किंवा Admin डेटा Approve करू शकतात!');
+        return;
+      }
+      const idx = entries.findIndex(e => e.id === id);
+      if (idx > -1) {
+        entries[idx].status = 'Approved';
+        localStorage.setItem('mm_entries', JSON.stringify(entries));
+        if (db) db.collection('daily_prod_dispatch').doc(String(id)).update({ status: 'Approved' });
+        renderAll();
+        openNotifications();
+      }
+    }
+
+    function openNotifications() {
+      const pending = entries.filter(e => e.status === 'Immature');
+      const list = document.getElementById('notif-list');
+      list.innerHTML = pending.length === 0 ? '<p class="text-slate-500">कोणतीही प्रलंबित नोंद नाही.</p>' :
+        pending.map(e => `
+          <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl flex justify-between items-center">
+            <div>
+              <p class="font-extrabold">${e.line} | ${e.partNo} (${e.date})</p>
+              <p class="text-[11px] text-slate-600">Prod: ${e.prodQty} | Disp: ${e.dispQty} | Rej: ${e.rejQty}</p>
+            </div>
+            <button onclick="approveEntry(${e.id})" class="px-3 py-1.5 bg-emerald-700 text-white rounded-lg font-bold">Approve</button>
+          </div>
+        `).join('');
+      document.getElementById('modal-notifs').classList.remove('hidden');
+    }
+
+    function addMasterPart(e) {
+      e.preventDefault();
+      masterParts.push({
+        no: document.getElementById('m-part-no').value,
+        name: document.getElementById('m-part-name').value,
+        rate: parseInt(document.getElementById('m-part-rate').value),
+        sched: parseInt(document.getElementById('m-part-sched').value)
+      });
+      localStorage.setItem('mm_parts', JSON.stringify(masterParts));
+      refreshDropdowns();
+      renderAll();
+      e.target.reset();
+    }
+
+    function addMasterUser(e) {
+      e.preventDefault();
+      masterUsers.push({
+        name: document.getElementById('m-user-name').value,
+        role: document.getElementById('m-user-role').value,
+        line: document.getElementById('m-user-line').value,
+        incharge: document.getElementById('m-user-incharge').value
+      });
+      localStorage.setItem('mm_users', JSON.stringify(masterUsers));
+      refreshDropdowns();
+      renderAll();
+      e.target.reset();
+    }
+
+    function renderAll() {
+      // Notification Badge
+      const pendingCount = entries.filter(e => e.status === 'Immature').length;
+      const badge = document.getElementById('notif-badge');
+      badge.textContent = pendingCount;
+      badge.classList.toggle('hidden', pendingCount === 0);
+
+      // CEO KPIs
+      const totalSched = masterParts.reduce((s, p) => s + p.sched, 0) || 1;
+      const totalDisp = entries.reduce((s, e) => s + (e.dispQty || 0), 0);
+      const totalRej = entries.reduce((s, e) => s + (e.rejQty || 0), 0);
+      let rejRs = 0;
+      entries.forEach(e => {
+        const p = masterParts.find(x => x.no === e.partNo);
+        if (p) rejRs += (e.rejQty || 0) * p.rate;
+      });
+
+      document.getElementById('kpi-dispatch-pct').textContent = Math.round((totalDisp / totalSched) * 100) + '%';
+      document.getElementById('kpi-dispatch-qty').textContent = `${totalDisp} / ${totalSched} नग`;
+      document.getElementById('kpi-rej-loss-rs').textContent = `₹ ${rejRs.toLocaleString()}`;
+      document.getElementById('kpi-total-loss-rs').textContent = `₹ ${rejRs.toLocaleString()}`;
+      document.getElementById('kpi-rej-qty').textContent = `${totalRej} नग रिजेक्ट`;
+      document.getElementById('kpi-immature-count').textContent = pendingCount;
+
+      renderShopTable();
+      renderMasterLists();
+    }
+
+    function renderShopTable() {
+      const fLine = document.getElementById('filter-line').value;
+      const fStatus = document.getElementById('filter-status').value;
+      const fDate = document.getElementById('filter-date').value;
+
+      const filtered = entries.filter(e =>
+        (fLine === 'ALL' || e.line === fLine) &&
+        (fStatus === 'ALL' || e.status === fStatus) &&
+        (!fDate || e.date === fDate)
+      );
+
+      document.getElementById('shop-table-body').innerHTML = filtered.map(e => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-bold">${e.date}<br><span class="text-[10px] text-slate-400">${e.shift}</span></td>
+          <td class="p-3 font-bold">${e.line}<br><span class="text-[10px] text-slate-500">${e.partNo}</span></td>
+          <td class="p-3">${e.incoming} / ${e.prodQty} / <b class="text-emerald-700">${e.dispQty}</b></td>
+          <td class="p-3 text-rose-600 font-bold">${e.rejQty} / ${e.rewQty}<br><span class="text-[10px] text-slate-400">${e.rejCat}</span></td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${e.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              ${e.status}
+            </span>
+          </td>
+          <td class="p-3">
+            ${e.status === 'Immature' ? `<button onclick="approveEntry(${e.id})" class="px-2 py-1 bg-blue-600 text-white rounded-lg text-[10px] font-bold">Approve</button>` : '✓'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderMasterLists() {
+      document.getElementById('master-parts-list').innerHTML = masterParts.map(p =>
+        `<div class="p-2 bg-slate-50 rounded-lg flex justify-between"><b>${p.no} - ${p.name}</b><span>₹${p.rate} | Plan: ${p.sched}</span></div>`
+      ).join('');
+      document.getElementById('master-users-list').innerHTML = masterUsers.map(u =>
+        `<div class="p-2 bg-slate-50 rounded-lg flex justify-between"><b>${u.name} (${u.role})</b><span>Line: ${u.line} | Inc: ${u.incharge}</span></div>`
+      ).join('');
+    }
+
+    function exportToExcel() {
+      const ws = XLSX.utils.json_to_sheet(entries);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Prod_Dispatch");
+      XLSX.writeFile(wb, "Mahabal_Prod_Dispatch.xlsx");
+    }
+  </script>
+</body>
+</html>
