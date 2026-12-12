@@ -163,60 +163,60 @@
       </div>
     </section>
 
-    <!-- 2. PLANT HEAD MONTHLY PLANNING -->
+    <!-- 2. PLANT HEAD MONTHLY PLANNING (GROUPED BY PART NUMBER ACROSS ALL CELLS) -->
     <section id="view-plant" class="view-section hidden space-y-4">
-      <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Plant Head - Monthly Planning & Capacity Check</h2>
+      <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Plant Head - Part-wise Combined Planning (सर्व Cells एकत्रित)</h2>
 
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-1">
-          <h3 class="text-xs font-extrabold text-emerald-900">Line / Cell निहाय मासिक प्लॅन सेट करा</h3>
+          <h3 class="text-xs font-extrabold text-emerald-900">Part Number निवडा (त्या पार्टच्या सर्व Cells ची Total Capacity आपोआप पकडली जाईल)</h3>
           <span class="text-[10px] bg-slate-100 px-2 py-1 rounded-lg font-bold">22 Hrs/Day | 85% Eff. | Dispatch ÷ 26</span>
         </div>
 
-        <form onsubmit="saveLinePlan(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <form onsubmit="savePartPlan(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="col-span-2">
-            <label class="block font-bold mb-1">Line / Part / Cell निवडा</label>
-            <select id="plan-line" onchange="loadExistingPlan()" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
+            <label class="block font-bold mb-1">Part / Line निवडा (सर्व Cells एकत्रित)</label>
+            <select id="plan-part" onchange="loadExistingPartPlan()" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
           </div>
           <div>
             <label class="block font-bold mb-1">Monthly Schedule (Qty)</label>
-            <input type="number" id="plan-schedule" oninput="previewPlanMath()" min="1" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            <input type="number" id="plan-schedule" oninput="previewPartPlanMath()" min="1" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
           </div>
           <div>
             <label class="block font-bold mb-1">Working Days (Tue सोडून)</label>
-            <input type="number" id="plan-days" oninput="previewPlanMath()" min="1" max="31" value="26" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            <input type="number" id="plan-days" oninput="previewPartPlanMath()" min="1" max="31" value="26" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
           </div>
 
           <div>
-            <label class="block font-bold mb-1">Available FG Stock</label>
-            <input type="number" id="plan-fg" oninput="previewPlanMath()" min="0" value="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            <label class="block font-bold mb-1">Combined FG Stock (सर्व Cells)</label>
+            <input type="number" id="plan-fg" oninput="previewPartPlanMath()" min="0" value="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
           </div>
           <div>
-            <label class="block font-bold mb-1">Available WIP Stock</label>
-            <input type="number" id="plan-wip" oninput="previewPlanMath()" min="0" value="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            <label class="block font-bold mb-1">Combined WIP Stock (सर्व Cells)</label>
+            <input type="number" id="plan-wip" oninput="previewPartPlanMath()" min="0" value="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
           </div>
           <div>
-            <label class="block font-bold mb-1">Opening Casting Stock</label>
-            <input type="number" id="plan-casting" oninput="previewPlanMath()" min="0" value="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            <label class="block font-bold mb-1">Opening Casting Stock (एकूण)</label>
+            <input type="number" id="plan-casting" oninput="previewPartPlanMath()" min="0" value="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
           </div>
           <div>
-            <label class="block font-bold mb-1">Avg. Rejection (%)</label>
-            <input type="number" id="plan-rej-pct" oninput="previewPlanMath()" min="0" max="100" step="0.1" value="2" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+            <label class="block font-bold text-indigo-800 mb-1">Rejection % (Auto Trend)</label>
+            <input type="number" id="plan-rej-pct" oninput="previewPartPlanMath()" min="0" max="100" step="0.1" value="0" required class="w-full bg-indigo-50 border border-indigo-300 text-indigo-950 rounded-xl p-2.5 font-extrabold">
           </div>
 
           <div id="plan-preview-box" class="col-span-2 sm:col-span-4 bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-1.5 text-xs">
-            <p class="font-bold text-slate-500">आकडे टाकल्यावर येथे Cycle Time नुसार प्लॅन आणि बॅकअप अलर्ट दिसेल...</p>
+            <p class="font-bold text-slate-500">Part निवडून आकडे टाकल्यावर येथे सर्व Cells ची Total Capacity व प्लॅन दिसेल...</p>
           </div>
 
           <button type="submit" class="col-span-2 sm:col-span-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-extrabold shadow">
-            मासिक प्लॅन सेव्ह करा
+            मासिक प्लॅन सेव्ह करा (सर्व Cells ला आपोआप विभागला जाईल)
           </button>
         </form>
       </div>
 
       <!-- Active Plans -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-        <h3 class="text-xs font-extrabold text-slate-700">सक्रिय Line Plans व Casting/Dispatch अलर्ट्स</h3>
+        <h3 class="text-xs font-extrabold text-slate-700">सक्रिय Part-wise Plans (सर्व Cells मिळून)</h3>
         <div id="active-plans-list" class="space-y-2 text-xs"></div>
       </div>
     </section>
@@ -227,7 +227,7 @@
         <div class="flex justify-between items-center mb-2">
           <div>
             <h2 class="text-base font-extrabold text-emerald-900">Production Supervisor नोंद</h2>
-            <p id="prod-line-lock-msg" class="text-xs text-slate-500">फक्त Assigned Line/Cell निवडता येईल.</p>
+            <p id="prod-line-lock-msg" class="text-xs text-slate-500">उत्पादन शिफ्ट कॅपॅसिटीच्या ८०% पेक्षा कमी असल्यास Prod. Head Approval अनिवार्य राहील.</p>
           </div>
           <span id="prod-edit-badge" class="hidden px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-extrabold">Head / Admin Edit Mode</span>
         </div>
@@ -249,7 +249,7 @@
             </div>
             <div class="col-span-2 sm:col-span-1">
               <label class="block font-bold mb-1">Line / Part / Cell निवडा</label>
-              <select id="prod-line" onchange="previewCastingDivision()" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
+              <select id="prod-line" onchange="previewCastingDivision(); checkProd80PctIndicator();" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
             </div>
           </div>
 
@@ -260,7 +260,7 @@
             </div>
             <div>
               <label class="block font-bold mb-1 text-emerald-800">Production Qty</label>
-              <input type="number" id="prod-qty" min="0" required value="0" class="w-full bg-emerald-50 border border-emerald-300 rounded-xl p-2.5 font-bold">
+              <input type="number" id="prod-qty" oninput="checkProd80PctIndicator()" min="0" required value="0" class="w-full bg-emerald-50 border border-emerald-300 rounded-xl p-2.5 font-bold">
             </div>
             <div>
               <label class="block font-bold mb-1 text-purple-800">Dispatch Qty</label>
@@ -268,7 +268,10 @@
             </div>
           </div>
 
-          <!-- Live Auto-Division Preview for Common Casting across Cells -->
+          <!-- 80% Shift Capacity Live Indicator -->
+          <div id="prod-80-indicator" class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-600"></div>
+
+          <!-- Live Auto-Entry Preview for Common Casting across Parts/Cells -->
           <div id="common-casting-hint" class="hidden p-3 bg-purple-50 border border-purple-300 text-purple-950 rounded-xl text-xs space-y-1"></div>
 
           <div class="pt-2 border-t border-slate-100">
@@ -277,7 +280,7 @@
           </div>
 
           <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-extrabold text-sm shadow transition">
-            डेटा सबमिट करा (Immature म्हणून सेव्ह होईल)
+            डेटा सबमिट करा
           </button>
         </form>
       </div>
@@ -289,7 +292,7 @@
         <div class="flex justify-between items-center mb-2">
           <div>
             <h2 class="text-base font-extrabold text-blue-900">Quality Supervisor नोंद</h2>
-            <p id="qual-line-lock-msg" class="text-xs text-slate-500">फक्त Assigned Line/Cell निवडता येईल.</p>
+            <p id="qual-line-lock-msg" class="text-xs text-slate-500">Machining Rejection ०.५% पेक्षा जास्त असल्यास Quality Head Approval अनिवार्य राहील.</p>
           </div>
           <span id="qual-edit-badge" class="hidden px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-extrabold">Head / Admin Edit Mode</span>
         </div>
@@ -299,11 +302,11 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div>
               <label class="block font-bold mb-1">दिनांक</label>
-              <input type="date" id="qual-date" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+              <input type="date" id="qual-date" onchange="checkQualRejPctIndicator()" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
             </div>
             <div>
               <label class="block font-bold mb-1">शिफ्ट</label>
-              <select id="qual-shift" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
+              <select id="qual-shift" onchange="checkQualRejPctIndicator()" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
                 <option value="Shift 1">Shift 1</option>
                 <option value="Shift 2">Shift 2</option>
                 <option value="Shift 3">Shift 3</option>
@@ -311,14 +314,14 @@
             </div>
             <div class="col-span-2 sm:col-span-1">
               <label class="block font-bold mb-1">Line / Part / Cell निवडा</label>
-              <select id="qual-line" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
+              <select id="qual-line" onchange="checkQualRejPctIndicator()" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
             </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div>
               <label class="block font-bold mb-1 text-rose-700">Machining Rejection</label>
-              <input type="number" id="qual-mach-rej" min="0" required value="0" class="w-full bg-rose-50 border border-rose-300 rounded-xl p-2.5 font-bold">
+              <input type="number" id="qual-mach-rej" oninput="checkQualRejPctIndicator()" min="0" required value="0" class="w-full bg-rose-50 border border-rose-300 rounded-xl p-2.5 font-bold">
             </div>
             <div>
               <label class="block font-bold mb-1 text-orange-700">Foundry Rejection</label>
@@ -333,6 +336,9 @@
               <input type="number" id="qual-rew-qty" min="0" required value="0" class="w-full bg-amber-50 border border-amber-300 rounded-xl p-2.5 font-bold">
             </div>
           </div>
+
+          <!-- 0.5% Machining Rejection Live Indicator -->
+          <div id="qual-rej-indicator" class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-600"></div>
 
           <div>
             <label class="block font-bold mb-1">Rejection / Hold Category</label>
@@ -355,7 +361,7 @@
           </div>
 
           <button type="submit" class="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-extrabold text-sm shadow transition">
-            Quality डेटा सबमिट करा (Immature)
+            Quality डेटा सबमिट करा
           </button>
         </form>
       </div>
@@ -412,7 +418,7 @@
           <div class="flex gap-2 text-xs">
             <select id="tbl-f-status" onchange="renderShopTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-1.5 font-bold">
               <option value="ALL">सर्व Status</option>
-              <option value="Immature">फक्त Immature</option>
+              <option value="Immature">फक्त Immature (Approval बाकी)</option>
               <option value="Approved">फक्त Approved</option>
               <option value="Rejected">फक्त Rejected</option>
             </select>
@@ -427,9 +433,9 @@
                 <th class="p-2.5">दिनांक / शिफ्ट</th>
                 <th class="p-2.5">Line / Part / Cell No</th>
                 <th class="p-2.5">Supervisor & Head</th>
-                <th class="p-2.5">Cast (Allotted) / Prod / Disp</th>
+                <th class="p-2.5">Cast / Prod / Disp</th>
                 <th class="p-2.5">Loss (Hrs) / Mach / Fdy / Hold</th>
-                <th class="p-2.5">Status & Reply</th>
+                <th class="p-2.5">Status & Criteria</th>
                 <th class="p-2.5">Actions</th>
               </tr>
             </thead>
@@ -482,7 +488,6 @@
               <input type="number" id="m-rate" min="1" placeholder="उदा. 450" required class="w-full bg-slate-50 border rounded-xl p-2 font-bold">
             </div>
 
-            <!-- Cell No Applicable / Not Applicable -->
             <div>
               <label class="block text-[10px] font-bold text-indigo-800">Cell No (Multiple Cells) *</label>
               <select id="m-cell-select" onchange="toggleCellNoInput()" class="w-full bg-indigo-50 border border-indigo-300 rounded-xl p-2 font-bold text-indigo-950">
@@ -491,13 +496,11 @@
               </select>
             </div>
 
-            <!-- Cell No Input Box -->
             <div id="m-cell-wrapper" class="hidden col-span-2 bg-indigo-50 border border-indigo-300 p-2.5 rounded-xl">
               <label class="block text-[10px] font-extrabold text-indigo-900 mb-1">Cell Number लिहा (उदा. Cell-1, Cell-2):</label>
               <input type="text" id="m-cell-no" list="dl-cells" placeholder="उदा. Cell-1" class="w-full bg-white border border-indigo-400 rounded-xl p-2 font-extrabold text-indigo-950">
             </div>
 
-            <!-- Common Casting Applicable / Not Applicable -->
             <div class="col-span-2 sm:col-span-2">
               <label class="block text-[10px] font-bold text-purple-800">Common Casting *</label>
               <select id="m-common-select" onchange="toggleCommonCastingInput()" class="w-full bg-purple-50 border border-purple-300 rounded-xl p-2 font-bold text-purple-950">
@@ -506,10 +509,9 @@
               </select>
             </div>
 
-            <!-- Common Casting Name Wrapper -->
             <div id="m-common-name-wrapper" class="hidden col-span-2 sm:col-span-4 bg-purple-50 border border-purple-300 p-2.5 rounded-xl">
               <label class="block text-[11px] font-extrabold text-purple-900 mb-1">
-                Common Casting ग्रुपचे नाव (या ग्रुपमधील सर्व Cells/Lines ना Capacity प्रमाणे कास्टिंग आपोआप वाटले जाईल):
+                Common Casting ग्रुपचे नाव (या ग्रुपमधील सर्व Parts/Cells ना Capacity प्रमाणे कास्टिंगची ऑटो एंट्री होईल):
               </label>
               <input type="text" id="m-common-cast" list="dl-commoncast" placeholder="Common Casting - Part Name" class="w-full bg-white border border-purple-400 rounded-xl p-2 font-extrabold text-purple-950">
             </div>
@@ -588,18 +590,18 @@
     </div>
   </div>
 
-  <!-- WhatsApp Notify / Reply Popup -->
-  <div id="modal-whatsapp" class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 hidden">
-    <div class="bg-white w-full max-w-sm rounded-2xl p-5 text-center space-y-3">
-      <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto">
-        <i class="ph-bold ph-whatsapp-logo text-3xl"></i>
+  <!-- Mandatory WhatsApp Approval / Reply Popup -->
+  <div id="modal-whatsapp" class="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 text-center space-y-3 border-2 border-rose-500">
+      <div class="w-12 h-12 bg-rose-100 text-rose-700 rounded-full flex items-center justify-center mx-auto">
+        <i class="ph-bold ph-warning-circle text-3xl"></i>
       </div>
-      <h3 id="wa-modal-title" class="font-extrabold text-base text-slate-800">WhatsApp नोटिफिकेशन</h3>
+      <h3 id="wa-modal-title" class="font-extrabold text-base text-slate-800">Mandatory Approval आवश्यक</h3>
       <p id="wa-modal-text" class="text-xs text-slate-600"></p>
       <a id="wa-send-link" href="#" target="_blank" onclick="closeModal('modal-whatsapp')" class="block w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold text-sm shadow">
-        WhatsApp वर मेसेज पाठवा
+        WhatsApp वर Approval साठी पाठवा
       </a>
-      <button onclick="closeModal('modal-whatsapp')" class="text-xs text-slate-400 font-bold underline">बंद करा</button>
+      <button id="wa-close-btn" onclick="closeModal('modal-whatsapp')" class="text-xs text-slate-400 font-bold underline">बंद करा</button>
     </div>
   </div>
 
@@ -607,7 +609,7 @@
   <div id="modal-notifs" class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 hidden">
     <div class="bg-white w-full max-w-lg rounded-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-extrabold text-sm">प्रलंबित मंजुरी (Immature नोंदी)</h3>
+        <h3 class="font-extrabold text-sm">प्रलंबित मंजुरी (Mandatory Approval नोंदी)</h3>
         <button onclick="closeModal('modal-notifs')" class="text-xl font-bold">&times;</button>
       </div>
 
@@ -643,7 +645,7 @@
     ];
 
     // Master & App State
-    let masterLines = JSON.parse(localStorage.getItem('mm_lines_v7')) || [
+    let masterLines = JSON.parse(localStorage.getItem('mm_lines_v8')) || [
       {
         id: "L1", name: "Bracket Housing", partNo: "P-101", cellNo: "Cell-1",
         cycleTime: 45, capacity: 38896, customer: "Cummins", plant: "Plant-1",
@@ -652,8 +654,8 @@
         qualSup: "Suresh", qualSupPhone: "", qualHead: "Vinayak", qualHeadPhone: ""
       }
     ];
-    let linePlans = JSON.parse(localStorage.getItem('mm_plans_v7')) || {};
-    let entries = JSON.parse(localStorage.getItem('mm_entries_v7')) || [];
+    let partPlans = JSON.parse(localStorage.getItem('mm_part_plans_v8')) || {};
+    let entries = JSON.parse(localStorage.getItem('mm_entries_v8')) || [];
     let currentUser = { name: "Guest", role: "VIEW", allowedKeys: [] };
     let charts = { disp: null, prod: null, rej: null, loss: null };
 
@@ -663,6 +665,9 @@
     function getLineDisplayLabel(l) {
       const cellTag = (l.cellNo && l.cellNo !== 'Not Applicable') ? ` [${l.cellNo}]` : '';
       return `${l.name} (${l.partNo})${cellTag}`;
+    }
+    function getPartGroupKey(l) {
+      return `${l.partNo}__${l.name}`;
     }
 
     window.onload = () => {
@@ -689,33 +694,36 @@
     }
 
     function syncFromFirebase() {
-      db.collection('dt_master_v7').doc('config').onSnapshot(doc => {
+      db.collection('dt_master_v8').doc('config').onSnapshot(doc => {
         if (doc.exists) {
           const d = doc.data();
           if (d.lines) masterLines = d.lines;
-          if (d.plans) linePlans = d.plans;
-          localStorage.setItem('mm_lines_v7', JSON.stringify(masterLines));
-          localStorage.setItem('mm_plans_v7', JSON.stringify(linePlans));
+          if (d.partPlans) partPlans = d.partPlans;
+          localStorage.setItem('mm_lines_v8', JSON.stringify(masterLines));
+          localStorage.setItem('mm_part_plans_v8', JSON.stringify(partPlans));
           refreshDropdowns();
           renderAll();
         }
       });
 
-      db.collection('dt_entries_v7').orderBy('id', 'desc').limit(500).onSnapshot(snap => {
+      db.collection('dt_entries_v8').orderBy('id', 'desc').limit(600).onSnapshot(snap => {
         entries = snap.docs.map(d => d.data());
-        localStorage.setItem('mm_entries_v7', JSON.stringify(entries));
+        localStorage.setItem('mm_entries_v8', JSON.stringify(entries));
         renderAll();
       });
     }
 
     function pushMasterToCloud() {
-      localStorage.setItem('mm_lines_v7', JSON.stringify(masterLines));
-      localStorage.setItem('mm_plans_v7', JSON.stringify(linePlans));
-      db.collection('dt_master_v7').doc('config').set({
-        lines: masterLines, plans: linePlans
+      localStorage.setItem('mm_lines_v8', JSON.stringify(masterLines));
+      localStorage.setItem('mm_part_plans_v8', JSON.stringify(partPlans));
+      db.collection('dt_master_v8').doc('config').set({
+        lines: masterLines, partPlans: partPlans
       }, { merge: true });
     }
 
+    // ==========================================
+    // MASTER UI HELPERS
+    // ==========================================
     function toggleCellNoInput() {
       const sel = document.getElementById('m-cell-select').value;
       const wrap = document.getElementById('m-cell-wrapper');
@@ -779,9 +787,35 @@
       `).join('');
     }
 
+    function getGroupedParts() {
+      const map = {};
+      masterLines.forEach(l => {
+        const pKey = getPartGroupKey(l);
+        if (!map[pKey]) {
+          map[pKey] = {
+            partKey: pKey,
+            partNo: l.partNo,
+            name: l.name,
+            lines: [],
+            totalCapacity: 0,
+            totalDailyCap: 0
+          };
+        }
+        const cap = l.capacity || calcMonthlyCapacityFromCycle(l.cycleTime || 60);
+        const dailyCap = Math.floor(((22 * 3600) / (l.cycleTime || 60)) * 0.85);
+        map[pKey].lines.push(l);
+        map[pKey].totalCapacity += cap;
+        map[pKey].totalDailyCap += dailyCap;
+      });
+      return Object.values(map);
+    }
+
     function refreshDropdowns() {
-      const lineOpts = masterLines.map(l => `<option value="${getLineKey(l)}">${getLineDisplayLabel(l)}</option>`).join('');
-      document.getElementById('plan-line').innerHTML = lineOpts;
+      const groupedParts = getGroupedParts();
+      document.getElementById('plan-part').innerHTML = groupedParts.map(g => {
+        const cellList = g.lines.map(x => (x.cellNo && x.cellNo !== 'Not Applicable') ? x.cellNo : 'Main').join(', ');
+        return `<option value="${g.partKey}">${g.name} (${g.partNo}) — [${cellList}] (Total Cap: ${g.totalCapacity})</option>`;
+      }).join('');
 
       const myLines = (currentUser.role === 'ProdSup' || currentUser.role === 'QualSup')
         ? masterLines.filter(l => currentUser.allowedKeys.includes(getLineKey(l)))
@@ -791,6 +825,8 @@
       document.getElementById('prod-line').innerHTML = myLineOpts;
       document.getElementById('qual-line').innerHTML = myLineOpts;
       previewCastingDivision();
+      checkProd80PctIndicator();
+      checkQualRejPctIndicator();
 
       const customers = [...new Set(masterLines.map(l => l.customer).filter(Boolean))];
       const plants = [...new Set(masterLines.map(l => l.plant).filter(Boolean))];
@@ -860,7 +896,7 @@
       document.getElementById('view-' + tabId).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('bg-emerald-700', 'text-white'));
       document.getElementById('tab-' + tabId).classList.add('bg-emerald-700', 'text-white');
-      if (tabId === 'plant') loadExistingPlan();
+      if (tabId === 'plant') loadExistingPartPlan();
       if (tabId === 'shop') renderMatrixTable();
     }
 
@@ -884,10 +920,7 @@
         document.getElementById('master-content').classList.add('hidden');
       }
 
-      const assignedNames = masterLines.filter(l => currentUser.allowedKeys.includes(getLineKey(l))).map(l => getLineDisplayLabel(l));
       document.getElementById('current-user-badge').textContent = `लॉगिन: ${currentUser.name} (${currentUser.role})`;
-      document.getElementById('prod-line-lock-msg').textContent = `Assigned: ${assignedNames.join(', ') || 'कोणतीही नाही'}`;
-      document.getElementById('qual-line-lock-msg').textContent = `Assigned: ${assignedNames.join(', ') || 'कोणतीही नाही'}`;
       refreshDropdowns();
       renderAll();
     }
@@ -923,7 +956,199 @@
     }
 
     // ==========================================
-    // COMMON CASTING AUTO-DIVISION BY CELL CAPACITY
+    // 1. PLANT HEAD COMBINED PART PLANNING + AUTO MONTH-WISE REJECTION TREND
+    // ==========================================
+    function getMonthWiseRejectionTrendPct(partNo, partName) {
+      const partEntries = entries.filter(e => e.partNo === partNo || e.line === partName);
+      const totalProd = partEntries.reduce((s, e) => s + (e.prodQty || 0), 0);
+      const totalRej = partEntries.reduce((s, e) => s + (e.machRej || 0) + (e.fdyRej || 0), 0);
+      if (totalProd <= 0) return 2.0;
+      return parseFloat(((totalRej / totalProd) * 100).toFixed(2));
+    }
+
+    function calculateCombinedPartPlan(partGroup, sched, workDays, fg, wip, casting, rejPct) {
+      const totalMonthlyCap = partGroup.totalCapacity;
+      const totalDailyCap = partGroup.totalDailyCap;
+      const capOverload = sched > totalMonthlyCap;
+      const totalPossibleProd = totalDailyCap * workDays;
+
+      const netReq = Math.max(0, sched - fg - wip);
+      const grossProdWithRej = Math.ceil(netReq * (1 + (rejPct / 100)));
+      const dailyDispatchTarget = Math.ceil(sched / 26);
+      const dailyProdTarget = Math.ceil(grossProdWithRej / (workDays || 1));
+
+      const shortfallQty = Math.max(0, grossProdWithRej - totalPossibleProd);
+      const extraDaysNeeded = totalDailyCap > 0 ? (shortfallQty / totalDailyCap).toFixed(1) : 0;
+
+      return {
+        totalMonthlyCap, totalDailyCap, capOverload, totalPossibleProd,
+        grossProdWithRej, dailyDispatchTarget, dailyProdTarget, dailyCastingReq: dailyProdTarget,
+        shortfallQty, extraDaysNeeded
+      };
+    }
+
+    function loadExistingPartPlan() {
+      const partKey = document.getElementById('plan-part').value;
+      const group = getGroupedParts().find(g => g.partKey === partKey);
+      if (!group) return;
+
+      const trendRejPct = getMonthWiseRejectionTrendPct(group.partNo, group.name);
+      const p = partPlans[partKey];
+
+      if (p) {
+        document.getElementById('plan-schedule').value = p.sched;
+        document.getElementById('plan-days').value = p.days;
+        document.getElementById('plan-fg').value = p.fg;
+        document.getElementById('plan-wip').value = p.wip;
+        document.getElementById('plan-casting').value = p.casting;
+        document.getElementById('plan-rej-pct').value = trendRejPct > 0 ? trendRejPct : p.rejPct;
+      } else {
+        document.getElementById('plan-rej-pct').value = trendRejPct;
+      }
+      previewPartPlanMath();
+    }
+
+    function previewPartPlanMath() {
+      const partKey = document.getElementById('plan-part').value;
+      const group = getGroupedParts().find(g => g.partKey === partKey);
+      const sched = parseInt(document.getElementById('plan-schedule').value) || 0;
+      const days = parseInt(document.getElementById('plan-days').value) || 26;
+      const fg = parseInt(document.getElementById('plan-fg').value) || 0;
+      const wip = parseInt(document.getElementById('plan-wip').value) || 0;
+      const casting = parseInt(document.getElementById('plan-casting').value) || 0;
+      const rejPct = parseFloat(document.getElementById('plan-rej-pct').value) || 0;
+
+      if (!group || !sched) return;
+      const m = calculateCombinedPartPlan(group, sched, days, fg, wip, casting, rejPct);
+      const cellsText = group.lines.map(l => `${getLineDisplayLabel(l)} (Cap: ${l.capacity})`).join(' + ');
+
+      let html = `
+        <div class="text-[11px] font-extrabold text-indigo-950 mb-1">
+          एकत्रित Cells: ${cellsText} <br>
+          Total Combined Monthly Capacity: <span class="text-emerald-700">${m.totalMonthlyCap} नग</span> | Auto Rejection Trend: <span class="text-rose-700">${rejPct}%</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-bold">
+          <div class="bg-white p-2 rounded-lg border">उत्पादन गरज (Rej सह): <span class="text-emerald-700">${m.grossProdWithRej} नग</span></div>
+          <div class="bg-white p-2 rounded-lg border">Daily Prod Plan: <span class="text-blue-700">${m.dailyProdTarget} नग/दिन</span></div>
+          <div class="bg-white p-2 rounded-lg border">Dispatch Plan (÷26): <span class="text-purple-700">${m.dailyDispatchTarget} नग/दिन</span></div>
+          <div class="bg-white p-2 rounded-lg border">Daily Casting गरज: <span class="text-amber-700">${m.dailyCastingReq} नग/दिन</span></div>
+        </div>
+      `;
+
+      if (m.capOverload) {
+        html += `<div class="p-2 bg-rose-100 border border-rose-400 text-rose-900 rounded-lg font-extrabold">
+          ⚠️ CAPACITY ALERT: शेड्यूल (${sched}) हे सर्व Cells च्या एकूण Monthly Capacity (${m.totalMonthlyCap}) पेक्षा जास्त आहे!
+        </div>`;
+      }
+
+      if (m.shortfallQty > 0) {
+        html += `<div class="p-2.5 bg-amber-100 border border-amber-400 text-amber-950 rounded-lg font-bold">
+          🚨 SCHEDULE ACHIEVE होणार नाही! (${m.shortfallQty} नग कमी पडतील / ~${m.extraDaysNeeded} दिवस कमी आहेत).<br>
+          <b>बॅकअप प्लॅन:</b> मंगळवारच्या (Tuesday) सुट्टीच्या दिवशी किंवा लंच व टी-टाईम (2 तास) मध्ये सर्व Cells चालवाव्यात.
+        </div>`;
+      } else {
+        html += `<div class="p-2 bg-emerald-100 text-emerald-900 rounded-lg font-bold">
+          ✅ उपलब्ध ${days} दिवसांत सर्व Cells मिळून शेड्यूल पूर्ण होईल.
+        </div>`;
+      }
+
+      document.getElementById('plan-preview-box').innerHTML = html;
+    }
+
+    function savePartPlan(e) {
+      e.preventDefault();
+      if (currentUser.role !== 'ProdHead' && currentUser.role !== 'ADMIN') {
+        alert('फक्त Production Head किंवा Admin मासिक प्लॅन सेट करू शकतात!');
+        return;
+      }
+      const partKey = document.getElementById('plan-part').value;
+      partPlans[partKey] = {
+        sched: parseInt(document.getElementById('plan-schedule').value),
+        days: parseInt(document.getElementById('plan-days').value),
+        fg: parseInt(document.getElementById('plan-fg').value),
+        wip: parseInt(document.getElementById('plan-wip').value),
+        casting: parseInt(document.getElementById('plan-casting').value),
+        rejPct: parseFloat(document.getElementById('plan-rej-pct').value)
+      };
+      pushMasterToCloud();
+      renderAll();
+      alert('या पार्टचा (सर्व Cells सह) मासिक प्लॅन सेव्ह झाला!');
+    }
+
+    function getCellPlanShare(l) {
+      const pKey = getPartGroupKey(l);
+      const pPlan = partPlans[pKey];
+      const group = getGroupedParts().find(g => g.partKey === pKey);
+      if (!pPlan || !group) return null;
+
+      const myCap = l.capacity || calcMonthlyCapacityFromCycle(l.cycleTime || 60);
+      const ratio = myCap / (group.totalCapacity || 1);
+      const m = calculateCombinedPartPlan(group, pPlan.sched, pPlan.days, pPlan.fg, pPlan.wip, pPlan.casting, pPlan.rejPct);
+
+      return {
+        sched: Math.round(pPlan.sched * ratio),
+        initFG: Math.round(pPlan.fg * ratio),
+        initCasting: Math.round(pPlan.casting * ratio),
+        dailyProdTarget: Math.round(m.dailyProdTarget * ratio),
+        dailyDispatchTarget: Math.round(m.dailyDispatchTarget * ratio),
+        dailyCastingReq: Math.round(m.dailyCastingReq * ratio)
+      };
+    }
+
+    // ==========================================
+    // 2. MANDATORY APPROVAL CRITERIA INDICATORS (80% PROD & 0.5% MACH REJ)
+    // ==========================================
+    function getShiftCapacityForLine(lineObj) {
+      const dailyCap = Math.floor(((22 * 3600) / (lineObj.cycleTime || 60)) * 0.85);
+      return Math.max(1, Math.round(dailyCap / 3));
+    }
+
+    function checkProd80PctIndicator() {
+      const key = document.getElementById('prod-line').value;
+      const lineObj = masterLines.find(l => getLineKey(l) === key);
+      const prodQty = parseInt(document.getElementById('prod-qty').value) || 0;
+      const box = document.getElementById('prod-80-indicator');
+      if (!lineObj) return;
+
+      const shiftCap = getShiftCapacityForLine(lineObj);
+      const pct = Math.round((prodQty / shiftCap) * 100);
+
+      if (prodQty > 0 && pct < 80) {
+        box.className = "p-2.5 bg-rose-50 border border-rose-300 rounded-xl text-[11px] font-extrabold text-rose-800";
+        box.innerHTML = `⚠️ Shift Capacity: ${shiftCap} नग | तुमचे उत्पादन: ${prodQty} नग (<b>${pct}%</b> — ८०% पेक्षा कमी आहे). सबमिट केल्यावर <b>Production Head (${lineObj.prodHead}) यांचे Approval Mandatory</b> राहील!`;
+      } else {
+        box.className = "p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-[11px] font-bold text-emerald-800";
+        box.innerHTML = `✅ Shift Capacity: ${shiftCap} नग | सद्यस्थिती: ${pct}% (८०% किंवा त्याहून जास्त असल्यास Auto-Approve होईल).`;
+      }
+    }
+
+    function checkQualRejPctIndicator() {
+      const key = document.getElementById('qual-line').value;
+      const dateStr = document.getElementById('qual-date').value;
+      const shiftStr = document.getElementById('qual-shift').value;
+      const machRej = parseInt(document.getElementById('qual-mach-rej').value) || 0;
+      const lineObj = masterLines.find(l => getLineKey(l) === key);
+      const box = document.getElementById('qual-rej-indicator');
+      if (!lineObj) return;
+
+      const matchingProd = entries
+        .filter(e => e.type === 'PROD' && (e.lineKey === key || e.line === lineObj.name) && e.date === dateStr && e.shift === shiftStr)
+        .reduce((s, e) => s + (e.prodQty || 0), 0);
+
+      const baseQty = matchingProd > 0 ? matchingProd : getShiftCapacityForLine(lineObj);
+      const rejPct = parseFloat(((machRej / baseQty) * 100).toFixed(2));
+
+      if (rejPct > 0.5) {
+        box.className = "p-2.5 bg-rose-50 border border-rose-300 rounded-xl text-[11px] font-extrabold text-rose-800";
+        box.innerHTML = `⚠️ Machining Rejection: <b>${rejPct}%</b> (${machRej} / ${baseQty} नग — ०.५% पेक्षा जास्त आहे). सबमिट केल्यावर <b>Quality Head (${lineObj.qualHead}) यांचे Approval Mandatory</b> राहील!`;
+      } else {
+        box.className = "p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-[11px] font-bold text-emerald-800";
+        box.innerHTML = `✅ Machining Rejection: <b>${rejPct}%</b> (०.५% च्या आत असल्यास Auto-Approve होईल).`;
+      }
+    }
+
+    // ==========================================
+    // 3. COMMON CASTING AUTO-ENTRY ACROSS REMAINING PARTS/CELLS
     // ==========================================
     function previewCastingDivision() {
       const key = document.getElementById('prod-line').value;
@@ -950,139 +1175,12 @@
       }).join(' | ');
 
       box.innerHTML = `
-        <p>🔗 <b>Common Casting (${lineObj.commonCast}) - Auto Division by Cell Capacity:</b></p>
+        <p>🔗 <b>Common Casting (${lineObj.commonCast}) - उरलेल्या पार्ट्सना ऑटो एंट्री होईल:</b></p>
         <p>${splitDetails}</p>
       `;
       box.classList.remove('hidden');
     }
 
-    function getAllottedCastingForLine(lineObj, dateFilter = null) {
-      const relevantEntries = dateFilter ? entries.filter(e => e.date === dateFilter) : entries;
-      const myKey = getLineKey(lineObj);
-
-      if (!lineObj.commonCast || lineObj.commonCast === 'Not Applicable') {
-        return relevantEntries.filter(e => (e.lineKey === myKey || e.line === lineObj.name)).reduce((s, e) => s + (e.incoming || 0), 0);
-      }
-
-      const groupLines = masterLines.filter(l => l.commonCast === lineObj.commonCast);
-      const totalGroupCap = groupLines.reduce((s, l) => s + (l.capacity || 1), 0);
-      const myRatio = (lineObj.capacity || 1) / totalGroupCap;
-
-      const totalGroupIncoming = relevantEntries
-        .filter(e => groupLines.some(gl => getLineKey(gl) === e.lineKey || gl.name === e.line))
-        .reduce((s, e) => s + (e.incoming || 0), 0);
-
-      return Math.round(totalGroupIncoming * myRatio);
-    }
-
-    // ==========================================
-    // PLANT HEAD PLANNING MATH
-    // ==========================================
-    function calculatePlanMetrics(lineObj, sched, workDays, fg, wip, casting, rejPct) {
-      const cycleSec = lineObj.cycleTime || 60;
-      const cap = lineObj.capacity || calcMonthlyCapacityFromCycle(cycleSec);
-      const capOverload = sched > cap;
-
-      const dailyProdCap = Math.floor(((22 * 3600) / cycleSec) * 0.85);
-      const totalPossibleProd = dailyProdCap * workDays;
-
-      const netReq = Math.max(0, sched - fg - wip);
-      const grossProdWithRej = Math.ceil(netReq * (1 + (rejPct / 100)));
-      const dailyDispatchTarget = Math.ceil(sched / 26);
-      const dailyProdTarget = Math.ceil(grossProdWithRej / (workDays || 1));
-
-      const shortfallQty = Math.max(0, grossProdWithRej - totalPossibleProd);
-      const extraDaysNeeded = dailyProdCap > 0 ? (shortfallQty / dailyProdCap).toFixed(1) : 0;
-
-      return {
-        lineObj, cycleSec, cap, capOverload, dailyProdCap, totalPossibleProd,
-        grossProdWithRej, dailyDispatchTarget, dailyProdTarget, dailyCastingReq: dailyProdTarget,
-        shortfallQty, extraDaysNeeded
-      };
-    }
-
-    function previewPlanMath() {
-      const key = document.getElementById('plan-line').value;
-      const lineObj = masterLines.find(l => getLineKey(l) === key);
-      const sched = parseInt(document.getElementById('plan-schedule').value) || 0;
-      const days = parseInt(document.getElementById('plan-days').value) || 26;
-      const fg = parseInt(document.getElementById('plan-fg').value) || 0;
-      const wip = parseInt(document.getElementById('plan-wip').value) || 0;
-      const casting = parseInt(document.getElementById('plan-casting').value) || 0;
-      const rejPct = parseFloat(document.getElementById('plan-rej-pct').value) || 0;
-
-      if (!lineObj || !sched) return;
-      const m = calculatePlanMetrics(lineObj, sched, days, fg, wip, casting, rejPct);
-
-      let html = `
-        <div class="text-[11px] font-extrabold text-blue-900 mb-1">
-          Cycle Time: ${m.cycleSec} सेकंद | Auto Monthly Capacity: ${m.cap} नग
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-bold">
-          <div class="bg-white p-2 rounded-lg border">उत्पादन गरज (Rej सह): <span class="text-emerald-700">${m.grossProdWithRej} नग</span></div>
-          <div class="bg-white p-2 rounded-lg border">Daily Prod Plan: <span class="text-blue-700">${m.dailyProdTarget} नग/दिन</span></div>
-          <div class="bg-white p-2 rounded-lg border">Dispatch Plan (÷26): <span class="text-purple-700">${m.dailyDispatchTarget} नग/दिन</span></div>
-          <div class="bg-white p-2 rounded-lg border">Daily Casting गरज: <span class="text-amber-700">${m.dailyCastingReq} नग/दिन</span></div>
-        </div>
-      `;
-
-      if (m.capOverload) {
-        html += `<div class="p-2 bg-rose-100 border border-rose-400 text-rose-900 rounded-lg font-extrabold">
-          ⚠️ CAPACITY ALERT: शेड्यूल (${sched}) हे Monthly Capacity (${m.cap}) पेक्षा जास्त आहे!
-        </div>`;
-      }
-
-      if (m.shortfallQty > 0) {
-        html += `<div class="p-2.5 bg-amber-100 border border-amber-400 text-amber-950 rounded-lg font-bold">
-          🚨 SCHEDULE ACHIEVE होणार नाही! (${m.shortfallQty} नग कमी पडतील / ~${m.extraDaysNeeded} दिवस कमी आहेत).<br>
-          <b>बॅकअप प्लॅन:</b> मंगळवारच्या (Tuesday) सुट्टीच्या दिवशी किंवा लंच व टी-टाईम (2 तास) मध्ये Line चालवावी.
-        </div>`;
-      } else {
-        html += `<div class="p-2 bg-emerald-100 text-emerald-900 rounded-lg font-bold">
-          ✅ उपलब्ध ${days} दिवसांत (मंगळवार सुट्टी सोडून) शेड्यूल पूर्ण होईल.
-        </div>`;
-      }
-
-      document.getElementById('plan-preview-box').innerHTML = html;
-    }
-
-    function loadExistingPlan() {
-      const key = document.getElementById('plan-line').value;
-      const p = linePlans[key];
-      if (p) {
-        document.getElementById('plan-schedule').value = p.sched;
-        document.getElementById('plan-days').value = p.days;
-        document.getElementById('plan-fg').value = p.fg;
-        document.getElementById('plan-wip').value = p.wip;
-        document.getElementById('plan-casting').value = p.casting;
-        document.getElementById('plan-rej-pct').value = p.rejPct;
-        previewPlanMath();
-      }
-    }
-
-    function saveLinePlan(e) {
-      e.preventDefault();
-      if (currentUser.role !== 'ProdHead' && currentUser.role !== 'ADMIN') {
-        alert('फक्त Production Head किंवा Admin मासिक प्लॅन सेट करू शकतात!');
-        return;
-      }
-      const key = document.getElementById('plan-line').value;
-      linePlans[key] = {
-        sched: parseInt(document.getElementById('plan-schedule').value),
-        days: parseInt(document.getElementById('plan-days').value),
-        fg: parseInt(document.getElementById('plan-fg').value),
-        wip: parseInt(document.getElementById('plan-wip').value),
-        casting: parseInt(document.getElementById('plan-casting').value),
-        rejPct: parseFloat(document.getElementById('plan-rej-pct').value)
-      };
-      pushMasterToCloud();
-      renderAll();
-      alert('मासिक प्लॅन सेव्ह झाला!');
-    }
-
-    // ==========================================
-    // SUBMIT ENTRIES + WHATSAPP
-    // ==========================================
     function showWhatsAppModal(title, text, phone, message) {
       const cleanPhone = (phone || '').replace(/\D/g, '');
       const encoded = encodeURIComponent(message);
@@ -1105,12 +1203,47 @@
         totalLossMin += m;
       });
 
+      const totalIncoming = parseInt(document.getElementById('prod-incoming').value) || 0;
+      const prodQty = parseInt(document.getElementById('prod-qty').value) || 0;
+      const dispQty = parseInt(document.getElementById('prod-dispatch').value) || 0;
+      const dateStr = document.getElementById('prod-date').value;
+      const shiftStr = document.getElementById('prod-shift').value;
+
+      let myIncoming = totalIncoming;
+      let otherLinesToAutoCreate = [];
+
+      if (!editId && totalIncoming > 0 && lineObj.commonCast && lineObj.commonCast !== 'Not Applicable') {
+        const groupLines = masterLines.filter(l => l.commonCast === lineObj.commonCast);
+        if (groupLines.length > 1) {
+          const totalGroupCap = groupLines.reduce((s, l) => s + (l.capacity || 1), 0);
+          myIncoming = Math.round(totalIncoming * ((lineObj.capacity || 1) / totalGroupCap));
+
+          groupLines.forEach(otherL => {
+            if (getLineKey(otherL) !== key) {
+              const otherQty = Math.round(totalIncoming * ((otherL.capacity || 1) / totalGroupCap));
+              if (otherQty > 0) {
+                otherLinesToAutoCreate.push({ lineObj: otherL, qty: otherQty });
+              }
+            }
+          });
+        }
+      }
+
+      const shiftCap = getShiftCapacityForLine(lineObj);
+      const effPct = Math.round((prodQty / shiftCap) * 100);
+      const needsMandatoryApproval = effPct < 80;
+
       const oldEntry = editId ? entries.find(x => x.id === parseInt(editId)) : null;
+      const entryStatus = editId ? (oldEntry?.status || 'Approved') : (needsMandatoryApproval ? 'Immature' : 'Approved');
+      const criteriaNote = needsMandatoryApproval
+        ? `Prod ${effPct}% (<80% Cap) - Head Approval Mandatory`
+        : `Prod ${effPct}% (≥80% Cap) - Auto Approved`;
+
       const entry = {
         id: editId ? parseInt(editId) : Date.now(),
         type: 'PROD',
-        date: document.getElementById('prod-date').value,
-        shift: document.getElementById('prod-shift').value,
+        date: dateStr,
+        shift: shiftStr,
         lineKey: key,
         line: lineObj.name || '',
         partNo: lineObj.partNo || '',
@@ -1122,39 +1255,74 @@
         qualSup: lineObj.qualSup || '',
         prodHead: lineObj.prodHead || '',
         qualHead: lineObj.qualHead || '',
-        incoming: parseInt(document.getElementById('prod-incoming').value) || 0,
-        prodQty: parseInt(document.getElementById('prod-qty').value) || 0,
-        dispQty: parseInt(document.getElementById('prod-dispatch').value) || 0,
+        incoming: myIncoming,
+        prodQty: prodQty,
+        dispQty: dispQty,
         machRej: 0, fdyRej: 0, holdQty: 0, rewQty: 0, rejCat: '-',
         losses: losses,
         totalLossMin: totalLossMin,
-        status: editId ? (oldEntry?.status || 'Approved') : 'Immature',
-        headRemark: editId ? `Edited by ${currentUser.name}` : '',
+        status: entryStatus,
+        headRemark: editId ? `Edited by ${currentUser.name}` : criteriaNote,
         submittedBy: oldEntry ? oldEntry.submittedBy : currentUser.name
       };
 
       saveEntryToCloud(entry);
+
+      otherLinesToAutoCreate.forEach((item, idx) => {
+        const autoEntry = {
+          id: Date.now() + idx + 1,
+          type: 'PROD',
+          date: dateStr,
+          shift: shiftStr,
+          lineKey: getLineKey(item.lineObj),
+          line: item.lineObj.name || '',
+          partNo: item.lineObj.partNo || '',
+          cellNo: item.lineObj.cellNo || 'Not Applicable',
+          customer: item.lineObj.customer || '',
+          plant: item.lineObj.plant || '',
+          commonCast: item.lineObj.commonCast || 'Not Applicable',
+          prodSup: item.lineObj.prodSup || '',
+          qualSup: item.lineObj.qualSup || '',
+          prodHead: item.lineObj.prodHead || '',
+          qualHead: item.lineObj.qualHead || '',
+          incoming: item.qty,
+          prodQty: 0,
+          dispQty: 0,
+          machRej: 0, fdyRej: 0, holdQty: 0, rewQty: 0, rejCat: '-',
+          losses: {},
+          totalLossMin: 0,
+          status: 'Approved',
+          headRemark: `Auto Common Casting (${lineObj.commonCast}) from ${getLineDisplayLabel(lineObj)}`,
+          submittedBy: `${currentUser.name} (Auto-Split)`
+        };
+        saveEntryToCloud(autoEntry);
+      });
+
       document.getElementById('prod-edit-id').value = '';
       document.getElementById('prod-edit-badge').classList.add('hidden');
       e.target.reset();
       document.getElementById('prod-date').valueAsDate = new Date();
       previewCastingDivision();
+      checkProd80PctIndicator();
 
       const approveLink = `https://sachinpachore1983-dot.github.io/mahabal-portal/dispatch-tracker/?head=${encodeURIComponent('ProdHead|' + lineObj.prodHead)}`;
-      if (!editId) {
+
+      if (!editId && needsMandatoryApproval) {
         showWhatsAppModal(
-          "Production नोंद सेव्ह (Immature)",
-          `Production Head (${lineObj.prodHead}) यांना अप्रूव्हलसाठी WhatsApp पाठवा:`,
+          "Production < 80% — Mandatory Approval!",
+          `उत्पादन कॅपॅसिटीच्या ${effPct}% (<80%) झाले आहे. Production Head (${lineObj.prodHead}) यांना अप्रूव्हलसाठी WhatsApp पाठवा:`,
           lineObj.prodHeadPhone,
-          `नमस्कार ${lineObj.prodHead},\n*Production Approval Alert*\nLine: *${getLineDisplayLabel(lineObj)}*\nDate: ${entry.date} (${entry.shift})\nCast In: ${entry.incoming} | Prod: ${entry.prodQty} | Disp: ${entry.dispQty} | Loss: ${totalLossMin}m\nApprove/Reject करण्यासाठी क्लिक करा:\n${approveLink}`
+          `नमस्कार ${lineObj.prodHead},\n*MANDATORY Production Approval Alert (<80% Cap)*\nLine: *${getLineDisplayLabel(lineObj)}*\nDate: ${entry.date} (${entry.shift})\nProd: ${entry.prodQty} / ${shiftCap} (${effPct}%)\nCast Allotted: ${myIncoming} | Loss: ${totalLossMin}m\nApprove/Reject करण्यासाठी क्लिक करा:\n${approveLink}`
         );
-      } else {
+      } else if (editId) {
         showWhatsAppModal(
           "डेटा एडिट केला गेला",
           `Production Supervisor (${lineObj.prodSup}) यांना बदलाची माहिती WhatsApp वर पाठवा:`,
           lineObj.prodSupPhone,
           `नमस्कार ${lineObj.prodSup},\nतुमच्या *${getLineDisplayLabel(lineObj)}* (${entry.date} - ${entry.shift}) च्या नोंदीमध्ये *${currentUser.name}* यांनी सुधारणा (Edit) केली आहे.`
         );
+      } else {
+        alert(`डेटा सेव्ह आणि Auto-Approve झाला! (${effPct}% क्षमता)${otherLinesToAutoCreate.length > 0 ? '\nकॉमन कास्टिंग उरलेल्या पार्ट्सना आपोआप विभागले गेले.' : ''}`);
       }
     }
 
@@ -1162,14 +1330,33 @@
       e.preventDefault();
       const editId = document.getElementById('qual-edit-id').value;
       const key = document.getElementById('qual-line').value;
+      const dateStr = document.getElementById('qual-date').value;
+      const shiftStr = document.getElementById('qual-shift').value;
       const lineObj = masterLines.find(l => getLineKey(l) === key) || {};
 
+      const machRej = parseInt(document.getElementById('qual-mach-rej').value) || 0;
+      const fdyRej = parseInt(document.getElementById('qual-fdy-rej').value) || 0;
+      const holdQty = parseInt(document.getElementById('qual-hold-qty').value) || 0;
+      const rewQty = parseInt(document.getElementById('qual-rew-qty').value) || 0;
+
+      const matchingProd = entries
+        .filter(x => x.type === 'PROD' && (x.lineKey === key || x.line === lineObj.name) && x.date === dateStr && x.shift === shiftStr)
+        .reduce((s, x) => s + (x.prodQty || 0), 0);
+      const baseQty = matchingProd > 0 ? matchingProd : getShiftCapacityForLine(lineObj);
+      const rejPct = parseFloat(((machRej / baseQty) * 100).toFixed(2));
+      const needsMandatoryApproval = rejPct > 0.5;
+
       const oldEntry = editId ? entries.find(x => x.id === parseInt(editId)) : null;
+      const entryStatus = editId ? (oldEntry?.status || 'Approved') : (needsMandatoryApproval ? 'Immature' : 'Approved');
+      const criteriaNote = needsMandatoryApproval
+        ? `Mach Rej ${rejPct}% (>0.5%) - Qual Head Approval Mandatory`
+        : `Mach Rej ${rejPct}% (≤0.5%) - Auto Approved`;
+
       const entry = {
         id: editId ? parseInt(editId) : Date.now(),
         type: 'QUAL',
-        date: document.getElementById('qual-date').value,
-        shift: document.getElementById('qual-shift').value,
+        date: dateStr,
+        shift: shiftStr,
         lineKey: key,
         line: lineObj.name || '',
         partNo: lineObj.partNo || '',
@@ -1182,15 +1369,15 @@
         prodHead: lineObj.prodHead || '',
         qualHead: lineObj.qualHead || '',
         incoming: 0, prodQty: 0, dispQty: 0,
-        machRej: parseInt(document.getElementById('qual-mach-rej').value) || 0,
-        fdyRej: parseInt(document.getElementById('qual-fdy-rej').value) || 0,
-        holdQty: parseInt(document.getElementById('qual-hold-qty').value) || 0,
-        rewQty: parseInt(document.getElementById('qual-rew-qty').value) || 0,
+        machRej: machRej,
+        fdyRej: fdyRej,
+        holdQty: holdQty,
+        rewQty: rewQty,
         rejCat: document.getElementById('qual-rej-cat').value,
         rejDetails: document.getElementById('qual-rej-details').value,
         losses: {}, totalLossMin: 0,
-        status: editId ? (oldEntry?.status || 'Approved') : 'Immature',
-        headRemark: editId ? `Edited by ${currentUser.name}` : '',
+        status: entryStatus,
+        headRemark: editId ? `Edited by ${currentUser.name}` : criteriaNote,
         submittedBy: oldEntry ? oldEntry.submittedBy : currentUser.name
       };
 
@@ -1199,22 +1386,26 @@
       document.getElementById('qual-edit-badge').classList.add('hidden');
       e.target.reset();
       document.getElementById('qual-date').valueAsDate = new Date();
+      checkQualRejPctIndicator();
 
       const approveLink = `https://sachinpachore1983-dot.github.io/mahabal-portal/dispatch-tracker/?head=${encodeURIComponent('QualHead|' + lineObj.qualHead)}`;
-      if (!editId) {
+
+      if (!editId && needsMandatoryApproval) {
         showWhatsAppModal(
-          "Quality नोंद सेव्ह (Immature)",
-          `Quality Head (${lineObj.qualHead}) यांना अप्रूव्हलसाठी WhatsApp पाठवा:`,
+          "Machining Rej > 0.5% — Mandatory Approval!",
+          `Machining Rejection ${rejPct}% (>0.5%) झाले आहे. Quality Head (${lineObj.qualHead}) यांना अप्रूव्हलसाठी WhatsApp पाठवा:`,
           lineObj.qualHeadPhone,
-          `नमस्कार ${lineObj.qualHead},\n*Quality Approval Alert*\nLine: *${getLineDisplayLabel(lineObj)}*\nDate: ${entry.date} (${entry.shift})\nMach Rej: ${entry.machRej} | Foundry Rej: ${entry.fdyRej} | Hold: ${entry.holdQty}\nApprove/Reject करण्यासाठी क्लिक करा:\n${approveLink}`
+          `नमस्कार ${lineObj.qualHead},\n*MANDATORY Quality Approval Alert (Mach Rej ${rejPct}% > 0.5%)*\nLine: *${getLineDisplayLabel(lineObj)}*\nDate: ${entry.date} (${entry.shift})\nMach Rej: ${machRej} | Foundry Rej: ${fdyRej} | Hold: ${holdQty}\nApprove/Reject करण्यासाठी क्लिक करा:\n${approveLink}`
         );
-      } else {
+      } else if (editId) {
         showWhatsAppModal(
           "Quality डेटा एडिट केला गेला",
           `Quality Supervisor (${lineObj.qualSup}) यांना बदलाची माहिती WhatsApp वर पाठवा:`,
           lineObj.qualSupPhone,
           `नमस्कार ${lineObj.qualSup},\nतुमच्या *${getLineDisplayLabel(lineObj)}* (${entry.date} - ${entry.shift}) च्या Quality नोंदीमध्ये *${currentUser.name}* यांनी सुधारणा (Edit) केली आहे.`
         );
+      } else {
+        alert(`Quality डेटा सेव्ह आणि Auto-Approve झाला! (Machining Rej: ${rejPct}%)`);
       }
     }
 
@@ -1222,8 +1413,8 @@
       const idx = entries.findIndex(x => x.id === entry.id);
       if (idx > -1) entries[idx] = entry;
       else entries.unshift(entry);
-      localStorage.setItem('mm_entries_v7', JSON.stringify(entries));
-      db.collection('dt_entries_v7').doc(String(entry.id)).set(entry);
+      localStorage.setItem('mm_entries_v8', JSON.stringify(entries));
+      db.collection('dt_entries_v8').doc(String(entry.id)).set(entry);
       renderAll();
     }
 
@@ -1248,8 +1439,8 @@
 
       entries[idx].status = decision;
       entries[idx].headRemark = `${decision} by ${currentUser.name}: ${remark}`;
-      localStorage.setItem('mm_entries_v7', JSON.stringify(entries));
-      db.collection('dt_entries_v7').doc(String(id)).update({
+      localStorage.setItem('mm_entries_v8', JSON.stringify(entries));
+      db.collection('dt_entries_v8').doc(String(id)).update({
         status: decision,
         headRemark: entries[idx].headRemark
       });
@@ -1314,8 +1505,8 @@
       if (pwd !== 'ADMIN@2026') { alert('चुकीचा पासवर्ड!'); return; }
 
       entries = entries.filter(x => x.id !== id);
-      localStorage.setItem('mm_entries_v7', JSON.stringify(entries));
-      db.collection('dt_entries_v7').doc(String(id)).delete();
+      localStorage.setItem('mm_entries_v8', JSON.stringify(entries));
+      db.collection('dt_entries_v8').doc(String(id)).delete();
       renderAll();
     }
 
@@ -1426,7 +1617,7 @@
     }
 
     // ==========================================
-    // EXCEL MATRIX TABLE (MATCHING EXCEL FORMAT)
+    // EXCEL MATRIX TABLE
     // ==========================================
     function renderMatrixTable() {
       const monthStr = document.getElementById('matrix-month').value || new Date().toISOString().slice(0, 7);
@@ -1490,8 +1681,7 @@
 
       lines.forEach(l => {
         const key = getLineKey(l);
-        const plan = linePlans[key];
-        const math = plan ? calculatePlanMetrics(l, plan.sched, plan.days, plan.fg, plan.wip, plan.casting, plan.rejPct) : null;
+        const cellPlan = getCellPlanShare(l);
         const cellLabel = (l.cellNo && l.cellNo !== 'Not Applicable') ? l.cellNo : '-';
         const isCommon = l.commonCast && l.commonCast !== 'Not Applicable';
 
@@ -1506,10 +1696,10 @@
             let val = '';
 
             if (rDef.key === 'casting') {
-              const cVal = getAllottedCastingForLine(l, dateStr);
+              const cVal = dayEntries.reduce((s, e) => s + (e.incoming || 0), 0);
               val = cVal > 0 ? cVal : '';
             } else if (rDef.key === 'prodPlan') {
-              val = (math && !isTuesday) ? math.dailyProdTarget : (isTuesday ? 'OFF' : '');
+              val = (cellPlan && !isTuesday) ? cellPlan.dailyProdTarget : (isTuesday ? 'OFF' : '');
             } else if (rDef.key === 'actProd') {
               const p = dayEntries.reduce((s, e) => s + (e.prodQty || 0), 0);
               val = p > 0 ? p : '';
@@ -1526,7 +1716,7 @@
               const hd = dayEntries.reduce((s, e) => s + (e.holdQty || 0), 0);
               val = hd > 0 ? hd : '';
             } else if (rDef.key === 'dispPlan') {
-              val = (math && !isTuesday) ? math.dailyDispatchTarget : (isTuesday ? 'OFF' : '');
+              val = (cellPlan && !isTuesday) ? cellPlan.dailyDispatchTarget : (isTuesday ? 'OFF' : '');
             } else if (rDef.key === 'actDisp') {
               const dp = dayEntries.reduce((s, e) => s + (e.dispQty || 0), 0);
               val = dp > 0 ? dp : '';
@@ -1562,7 +1752,7 @@
     }
 
     // ==========================================
-    // DASHBOARD, COMBINED FG & SHIFT LOG
+    // DASHBOARD & SHIFT LOG RENDERING
     // ==========================================
     function resetCeoFilters() {
       ['ceo-f-cust', 'ceo-f-plant', 'ceo-f-line', 'ceo-f-sup', 'ceo-f-head'].forEach(id => document.getElementById(id).value = 'ALL');
@@ -1587,28 +1777,27 @@
 
     function getLineStatus(l) {
       const key = getLineKey(l);
-      const plan = linePlans[key];
+      const cellPlan = getCellPlanShare(l);
       const lineEntries = entries.filter(e => e.lineKey === key || e.line === l.name);
 
-      const allottedCasting = getAllottedCastingForLine(l, null);
+      const totalIncoming = lineEntries.reduce((s, e) => s + (e.incoming || 0), 0);
       const totalProd = lineEntries.reduce((s, e) => s + (e.prodQty || 0), 0);
       const totalDisp = lineEntries.reduce((s, e) => s + (e.dispQty || 0), 0);
       const totalMachRej = lineEntries.reduce((s, e) => s + (e.machRej || 0), 0);
       const totalFdyRej = lineEntries.reduce((s, e) => s + (e.fdyRej || 0), 0);
       const totalHold = lineEntries.reduce((s, e) => s + (e.holdQty || 0), 0);
 
-      const initCasting = plan ? (plan.casting || 0) : 0;
-      const initFG = plan ? (plan.fg || 0) : 0;
-      const sched = plan ? (plan.sched || 0) : 0;
+      const initCasting = cellPlan ? cellPlan.initCasting : 0;
+      const initFG = cellPlan ? cellPlan.initFG : 0;
+      const sched = cellPlan ? cellPlan.sched : 0;
 
-      const currentCastingBal = (initCasting + allottedCasting) - totalProd;
+      const currentCastingBal = (initCasting + totalIncoming) - totalProd;
       const currentFGBal = (initFG + totalProd - totalMachRej - totalFdyRej - totalHold) - totalDisp;
-      const math = plan ? calculatePlanMetrics(l, sched, plan.days, initFG, plan.wip, initCasting, plan.rejPct) : null;
 
       return {
-        plan, sched, totalProd, totalDisp, totalMachRej, totalFdyRej, totalHold,
-        allottedCasting, currentCastingBal, currentFGBal, math,
-        castingShort: math ? currentCastingBal < (math.dailyCastingReq * 2) : false
+        cellPlan, sched, totalProd, totalDisp, totalMachRej, totalFdyRej, totalHold,
+        currentCastingBal, currentFGBal,
+        castingShort: cellPlan ? currentCastingBal < (cellPlan.dailyCastingReq * 2) : false
       };
     }
 
@@ -1625,7 +1814,6 @@
 
       let totalSched = 0, totalDisp = 0, totalMachRej = 0, totalFdyRej = 0, totalHold = 0, rejRs = 0, prodLossRs = 0;
       let lineCardsHtml = '';
-
       const combinedFGMap = {};
 
       filteredLines.forEach(l => {
@@ -1686,13 +1874,14 @@
       document.getElementById('kpi-rej-qty').textContent = `Mach: ${totalMachRej} | Fdy: ${totalFdyRej} | Hold: ${totalHold}`;
       document.getElementById('kpi-immature-count').textContent = filteredEntries.filter(e => e.status === 'Immature').length;
 
-      document.getElementById('active-plans-list').innerHTML = masterLines.map(l => {
-        const st = getLineStatus(l);
-        if (!st.plan) return '';
+      document.getElementById('active-plans-list').innerHTML = getGroupedParts().map(g => {
+        const p = partPlans[g.partKey];
+        if (!p) return '';
+        const m = calculateCombinedPartPlan(g, p.sched, p.days, p.fg, p.wip, p.casting, p.rejPct);
         return `
           <div class="p-3 bg-slate-50 border rounded-xl">
-            <p class="font-extrabold">${getLineDisplayLabel(l)} | Schedule: ${st.sched} (Cap: ${l.capacity} | CT: ${l.cycleTime}s)</p>
-            <p class="text-[11px] text-slate-600">Prod Plan: <b>${st.math.dailyProdTarget}/day</b> | Dispatch Plan: <b>${st.math.dailyDispatchTarget}/day</b> | Cast Bal (Allotted): <b>${st.currentCastingBal}</b></p>
+            <p class="font-extrabold">${g.name} (${g.partNo}) | Cells: ${g.lines.length} | Total Cap: ${g.totalCapacity} | Schedule: ${p.sched}</p>
+            <p class="text-[11px] text-slate-600">Combined FG: <b>${p.fg}</b> | WIP: <b>${p.wip}</b> | Casting: <b>${p.casting}</b> | Rej Trend: <b>${p.rejPct}%</b> | Daily Prod: <b>${m.dailyProdTarget}</b> | Daily Disp: <b>${m.dailyDispatchTarget}</b></p>
           </div>
         `;
       }).join('') || '<p class="text-slate-500">अजून कोणताही मासिक प्लॅन सेव्ह केलेला नाही.</p>';
@@ -1707,10 +1896,10 @@
       const dates = [...new Set(filteredEntries.map(e => e.date))].sort();
       let dailyDispPlan = 0, dailyProdPlan = 0;
       filteredLines.forEach(l => {
-        const st = getLineStatus(l);
-        if (st.math) {
-          dailyDispPlan += st.math.dailyDispatchTarget;
-          dailyProdPlan += st.math.dailyProdTarget;
+        const cp = getCellPlanShare(l);
+        if (cp) {
+          dailyDispPlan += cp.dailyDispatchTarget;
+          dailyProdPlan += cp.dailyProdTarget;
         }
       });
 
@@ -1847,6 +2036,7 @@
               <div>
                 <p class="font-extrabold">${e.line} ${cellTag} (${e.date} - ${e.shift}) [${e.type}]</p>
                 <p class="text-[11px] text-slate-600">Assigned Head: <b>${headName}</b> | ${summary}</p>
+                <p class="text-[10px] text-rose-700 font-bold">${e.headRemark || ''}</p>
               </div>
               ${canManage ? `
                 <div class="flex gap-1.5">
