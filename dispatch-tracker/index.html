@@ -32,13 +32,16 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .sticky-col-1 { position: sticky; left: 0; z-index: 10; }
+    .sticky-col-2 { position: sticky; left: 130px; z-index: 10; }
+    .sticky-col-3 { position: sticky; left: 205px; z-index: 10; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-24">
 
   <!-- Top Header -->
   <header class="bg-emerald-900 text-white shadow-lg sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-3 py-3 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-3 py-3 flex items-center justify-between">
       <div class="flex items-center space-x-2.5">
         <div class="w-9 h-9 bg-emerald-700 rounded-xl flex items-center justify-center">
           <i class="ph-bold ph-factory text-xl text-emerald-200"></i>
@@ -50,13 +53,11 @@
       </div>
 
       <div class="flex items-center space-x-2">
-        <!-- Head Approval Bell -->
         <button onclick="openNotifications()" class="relative p-2 bg-emerald-800 hover:bg-emerald-700 rounded-xl transition">
           <i class="ph-bold ph-bell text-lg"></i>
           <span id="notif-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center">0</span>
         </button>
 
-        <!-- Login Button -->
         <button onclick="openLoginModal()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl text-xs font-extrabold flex items-center space-x-1 transition">
           <i class="ph-bold ph-user-circle"></i>
           <span>लॉगिन</span>
@@ -66,20 +67,20 @@
 
     <!-- Navigation Tabs -->
     <nav class="bg-emerald-950/60 border-t border-emerald-800">
-      <div class="max-w-6xl mx-auto px-2 flex overflow-x-auto no-scrollbar space-x-1 py-1.5 text-xs font-bold">
+      <div class="max-w-7xl mx-auto px-2 flex overflow-x-auto no-scrollbar space-x-1 py-1.5 text-xs font-bold">
         <button onclick="switchTab('ceo')" id="tab-ceo" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap bg-emerald-700 text-white">CEO & Trends</button>
         <button onclick="switchTab('plant')" id="tab-plant" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap text-emerald-200 hover:bg-emerald-800">Plant Head Plan</button>
         <button onclick="switchTab('prod_entry')" id="tab-prod_entry" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap text-emerald-200 hover:bg-emerald-800">Prod. Entry</button>
         <button onclick="switchTab('qual_entry')" id="tab-qual_entry" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap text-emerald-200 hover:bg-emerald-800">Quality Entry</button>
-        <button onclick="switchTab('shop')" id="tab-shop" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap text-emerald-200 hover:bg-emerald-800">Date-wise Table</button>
+        <button onclick="switchTab('shop')" id="tab-shop" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap text-emerald-200 hover:bg-emerald-800">Date-wise Matrix & Log</button>
         <button onclick="switchTab('master')" id="tab-master" class="tab-btn px-3 py-2 rounded-lg whitespace-nowrap text-amber-300 hover:bg-emerald-800">Master (Admin)</button>
       </div>
     </nav>
   </header>
 
-  <main class="max-w-6xl mx-auto px-3 py-4 space-y-5">
+  <main class="max-w-7xl mx-auto px-3 py-4 space-y-5">
 
-    <!-- 1. CEO & PLANT HEAD PERFORMANCE TRENDS DASHBOARD -->
+    <!-- 1. CEO & PERFORMANCE TRENDS DASHBOARD -->
     <section id="view-ceo" class="view-section space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-base sm:text-lg font-extrabold text-slate-800">CEO & Plant Head Performance Dashboard</h2>
@@ -95,13 +96,13 @@
           <option value="ALL">सर्व Plant / Bldg</option>
         </select>
         <select id="ceo-f-line" onchange="renderAll()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
-          <option value="ALL">सर्व Lines</option>
+          <option value="ALL">सर्व Lines / Parts</option>
         </select>
         <select id="ceo-f-sup" onchange="renderAll()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
           <option value="ALL">सर्व Supervisors</option>
         </select>
         <select id="ceo-f-head" onchange="renderAll()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold col-span-2 sm:col-span-1">
-          <option value="ALL">सर्व Heads (Prod/Qual)</option>
+          <option value="ALL">सर्व Heads</option>
         </select>
       </div>
 
@@ -129,6 +130,12 @@
         </div>
       </div>
 
+      <!-- Combined FG Stock Across Multiple Cells -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2">
+        <h3 class="text-xs font-extrabold text-indigo-900">Part-wise Combined FG Stock (सर्व Cells मिळून एकत्रित FG स्टॉक)</h3>
+        <div id="combined-fg-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+      </div>
+
       <!-- 4 DAY-WISE PERFORMANCE TREND CHARTS -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
@@ -149,9 +156,9 @@
         </div>
       </div>
 
-      <!-- Line-wise Summary Cards -->
+      <!-- Line / Cell Summary Cards -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-        <h3 class="text-xs font-extrabold text-slate-700">Line-wise Dispatch, Casting Balance (Pro-rata) व अलर्ट्स</h3>
+        <h3 class="text-xs font-extrabold text-slate-700">Line & Cell-wise Dispatch, Auto-Allotted Casting Balance व अलर्ट्स</h3>
         <div id="ceo-line-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
       </div>
     </section>
@@ -162,13 +169,13 @@
 
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-1">
-          <h3 class="text-xs font-extrabold text-emerald-900">Line-wise मासिक प्लॅन सेट करा (Cycle Time मास्टरमधून येईल)</h3>
+          <h3 class="text-xs font-extrabold text-emerald-900">Line / Cell निहाय मासिक प्लॅन सेट करा</h3>
           <span class="text-[10px] bg-slate-100 px-2 py-1 rounded-lg font-bold">22 Hrs/Day | 85% Eff. | Dispatch ÷ 26</span>
         </div>
 
         <form onsubmit="saveLinePlan(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="col-span-2">
-            <label class="block font-bold mb-1">Line / Part निवडा</label>
+            <label class="block font-bold mb-1">Line / Part / Cell निवडा</label>
             <select id="plan-line" onchange="loadExistingPlan()" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
           </div>
           <div>
@@ -220,7 +227,7 @@
         <div class="flex justify-between items-center mb-2">
           <div>
             <h2 class="text-base font-extrabold text-emerald-900">Production Supervisor नोंद</h2>
-            <p id="prod-line-lock-msg" class="text-xs text-slate-500">फक्त Assigned Line निवडता येईल.</p>
+            <p id="prod-line-lock-msg" class="text-xs text-slate-500">फक्त Assigned Line/Cell निवडता येईल.</p>
           </div>
           <span id="prod-edit-badge" class="hidden px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-extrabold">Head / Admin Edit Mode</span>
         </div>
@@ -241,17 +248,15 @@
               </select>
             </div>
             <div class="col-span-2 sm:col-span-1">
-              <label class="block font-bold mb-1">Line / Part Name</label>
-              <select id="prod-line" onchange="showCommonCastingHint()" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
+              <label class="block font-bold mb-1">Line / Part / Cell निवडा</label>
+              <select id="prod-line" onchange="previewCastingDivision()" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
             </div>
           </div>
 
-          <div id="common-casting-hint" class="hidden p-2.5 bg-purple-50 border border-purple-200 text-purple-950 rounded-xl text-[11px] font-bold"></div>
-
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="block font-bold mb-1 text-blue-800">आलेले Casting (एकूण)</label>
-              <input type="number" id="prod-incoming" min="0" required value="0" class="w-full bg-blue-50 border border-blue-300 rounded-xl p-2.5 font-bold">
+              <label class="block font-bold mb-1 text-blue-800">एकूण आलेले Casting</label>
+              <input type="number" id="prod-incoming" oninput="previewCastingDivision()" min="0" required value="0" class="w-full bg-blue-50 border border-blue-300 rounded-xl p-2.5 font-bold">
             </div>
             <div>
               <label class="block font-bold mb-1 text-emerald-800">Production Qty</label>
@@ -262,6 +267,9 @@
               <input type="number" id="prod-dispatch" min="0" required value="0" class="w-full bg-purple-50 border border-purple-300 rounded-xl p-2.5 font-bold">
             </div>
           </div>
+
+          <!-- Live Auto-Division Preview for Common Casting across Cells -->
+          <div id="common-casting-hint" class="hidden p-3 bg-purple-50 border border-purple-300 text-purple-950 rounded-xl text-xs space-y-1"></div>
 
           <div class="pt-2 border-t border-slate-100">
             <label class="block font-extrabold text-slate-700 mb-2">शिफ्टमधील Production Losses (फक्त मिनिटांत):</label>
@@ -281,7 +289,7 @@
         <div class="flex justify-between items-center mb-2">
           <div>
             <h2 class="text-base font-extrabold text-blue-900">Quality Supervisor नोंद</h2>
-            <p id="qual-line-lock-msg" class="text-xs text-slate-500">फक्त Assigned Line निवडता येईल.</p>
+            <p id="qual-line-lock-msg" class="text-xs text-slate-500">फक्त Assigned Line/Cell निवडता येईल.</p>
           </div>
           <span id="qual-edit-badge" class="hidden px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-extrabold">Head / Admin Edit Mode</span>
         </div>
@@ -302,7 +310,7 @@
               </select>
             </div>
             <div class="col-span-2 sm:col-span-1">
-              <label class="block font-bold mb-1">Line / Part Name</label>
+              <label class="block font-bold mb-1">Line / Part / Cell निवडा</label>
               <select id="qual-line" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
             </div>
           </div>
@@ -353,62 +361,85 @@
       </div>
     </section>
 
-    <!-- 5. DATE-WISE TABLE (GROUPED BY COMMON CASTING ONE BELOW ANOTHER) -->
-    <section id="view-shop" class="view-section hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Date-wise Production & Quality नोंदी</h2>
-          <p class="text-[11px] text-slate-500">एकाच तारखेतील Common Casting असलेले पार्ट्स एकाखाली एक दाखवले आहेत.</p>
+    <!-- 5. EXCEL-STYLE DATE-WISE MATRIX CHART + SHIFT LOG -->
+    <section id="view-shop" class="view-section hidden space-y-5">
+
+      <!-- A. EXCEL FORMAT MATRIX TABLE (1 to 31 Dates) -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-emerald-950">Date-wise Performance Matrix (Excel Format)</h2>
+            <p class="text-[11px] text-slate-500">महिना व फिल्टर निवडून १ ते ३१ तारखांचा तक्ता पहा आणि थेट Excel डाउनलोड करा.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="month" id="matrix-month" onchange="renderMatrixTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs font-extrabold">
+            <button onclick="exportMatrixToExcel()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-extrabold flex items-center space-x-1 shadow">
+              <i class="ph-bold ph-file-xls text-base"></i>
+              <span>Excel Matrix डाउनलोड</span>
+            </button>
+          </div>
         </div>
-        <button onclick="exportToExcel()" class="px-3 py-1.5 bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center space-x-1">
-          <i class="ph-bold ph-file-xls"></i>
-          <span>Excel डाउनलोड</span>
-        </button>
+
+        <!-- Matrix Filters -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <select id="mtx-f-cust" onchange="renderMatrixTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
+            <option value="ALL">सर्व Customers</option>
+          </select>
+          <select id="mtx-f-plant" onchange="renderMatrixTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
+            <option value="ALL">सर्व Plant / Bldg</option>
+          </select>
+          <select id="mtx-f-line" onchange="renderMatrixTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
+            <option value="ALL">सर्व Lines / Parts</option>
+          </select>
+          <select id="mtx-f-common" onchange="renderMatrixTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
+            <option value="ALL">सर्व Common Casting Groups</option>
+          </select>
+        </div>
+
+        <!-- Matrix Table Container -->
+        <div class="overflow-x-auto border border-slate-300 rounded-xl">
+          <table id="excel-matrix-table" class="w-full text-left border-collapse text-[11px] whitespace-nowrap">
+            <thead id="matrix-thead" class="bg-slate-200 text-slate-800 font-extrabold"></thead>
+            <tbody id="matrix-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
       </div>
 
-      <!-- Multi-Filters -->
-      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 bg-white p-3 rounded-2xl border border-slate-200 text-xs">
-        <select id="tbl-f-cust" onchange="renderShopTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
-          <option value="ALL">सर्व Customers</option>
-        </select>
-        <select id="tbl-f-plant" onchange="renderShopTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
-          <option value="ALL">सर्व Plant / Bldg</option>
-        </select>
-        <select id="tbl-f-sup" onchange="renderShopTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
-          <option value="ALL">सर्व Supervisors</option>
-        </select>
-        <select id="tbl-f-head" onchange="renderShopTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
-          <option value="ALL">सर्व Heads</option>
-        </select>
-        <select id="tbl-f-status" onchange="renderShopTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
-          <option value="ALL">सर्व Status</option>
-          <option value="Immature">फक्त Immature</option>
-          <option value="Approved">फक्त Approved</option>
-          <option value="Rejected">फक्त Rejected</option>
-        </select>
-        <input type="date" id="tbl-f-date" onchange="renderShopTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
-      </div>
+      <!-- B. SHIFT-WISE ENTRY LOG -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold text-slate-800">Shift-wise Entry Log (Approve / Reject / Admin Edit)</h3>
+          <div class="flex gap-2 text-xs">
+            <select id="tbl-f-status" onchange="renderShopTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-1.5 font-bold">
+              <option value="ALL">सर्व Status</option>
+              <option value="Immature">फक्त Immature</option>
+              <option value="Approved">फक्त Approved</option>
+              <option value="Rejected">फक्त Rejected</option>
+            </select>
+            <input type="date" id="tbl-f-date" onchange="renderShopTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-1.5 font-bold">
+          </div>
+        </div>
 
-      <!-- Table -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead class="bg-slate-100 text-slate-600 font-extrabold">
-            <tr>
-              <th class="p-3">दिनांक / शिफ्ट</th>
-              <th class="p-3">Line / Common Casting Group</th>
-              <th class="p-3">Supervisor & Head</th>
-              <th class="p-3">Cast / Prod / Disp</th>
-              <th class="p-3">Loss / Mach Rej / Fdy Rej / Hold</th>
-              <th class="p-3">Status & Head Reply</th>
-              <th class="p-3">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="shop-table-body" class="divide-y divide-slate-100"></tbody>
-        </table>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-100 text-slate-600 font-extrabold">
+              <tr>
+                <th class="p-2.5">दिनांक / शिफ्ट</th>
+                <th class="p-2.5">Line / Part / Cell No</th>
+                <th class="p-2.5">Supervisor & Head</th>
+                <th class="p-2.5">Cast (Allotted) / Prod / Disp</th>
+                <th class="p-2.5">Loss (Hrs) / Mach / Fdy / Hold</th>
+                <th class="p-2.5">Status & Reply</th>
+                <th class="p-2.5">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="shop-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <!-- 6. MASTER LIST (ADMIN ONLY - APPLICABLE / NOT APPLICABLE COMMON CASTING) -->
+    <!-- 6. MASTER LIST (ADMIN ONLY) -->
     <section id="view-master" class="view-section hidden space-y-4">
       <div id="master-locked-msg" class="bg-amber-50 border border-amber-300 p-5 rounded-2xl text-center space-y-2">
         <i class="ph-bold ph-lock-key text-3xl text-amber-600"></i>
@@ -418,7 +449,7 @@
 
       <div id="master-content" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-          <h3 class="text-sm font-extrabold text-slate-800">Line Master (Auto Monthly Capacity & Common Casting Setup)</h3>
+          <h3 class="text-sm font-extrabold text-slate-800">Line & Cell Master (Auto Capacity, Cell No & Common Casting)</h3>
           <form onsubmit="saveMasterLine(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <input type="hidden" id="m-edit-idx" value="-1">
             <div>
@@ -427,7 +458,7 @@
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-500">Part Number *</label>
-              <input type="text" id="m-part-no" placeholder="उदा. P-101" required class="w-full bg-slate-50 border rounded-xl p-2 font-bold">
+              <input type="text" id="m-part-no" list="dl-partnos" placeholder="उदा. P-101" required class="w-full bg-slate-50 border rounded-xl p-2 font-bold">
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-500">Cycle Time (सेकंद) *</label>
@@ -451,8 +482,23 @@
               <input type="number" id="m-rate" min="1" placeholder="उदा. 450" required class="w-full bg-slate-50 border rounded-xl p-2 font-bold">
             </div>
 
-            <!-- Common Casting Applicable / Not Applicable Selector -->
+            <!-- Cell No Applicable / Not Applicable -->
             <div>
+              <label class="block text-[10px] font-bold text-indigo-800">Cell No (Multiple Cells) *</label>
+              <select id="m-cell-select" onchange="toggleCellNoInput()" class="w-full bg-indigo-50 border border-indigo-300 rounded-xl p-2 font-bold text-indigo-950">
+                <option value="Not Applicable">Not Applicable</option>
+                <option value="Applicable">Applicable (Cell No द्या)</option>
+              </select>
+            </div>
+
+            <!-- Cell No Input Box -->
+            <div id="m-cell-wrapper" class="hidden col-span-2 bg-indigo-50 border border-indigo-300 p-2.5 rounded-xl">
+              <label class="block text-[10px] font-extrabold text-indigo-900 mb-1">Cell Number लिहा (उदा. Cell-1, Cell-2):</label>
+              <input type="text" id="m-cell-no" list="dl-cells" placeholder="उदा. Cell-1" class="w-full bg-white border border-indigo-400 rounded-xl p-2 font-extrabold text-indigo-950">
+            </div>
+
+            <!-- Common Casting Applicable / Not Applicable -->
+            <div class="col-span-2 sm:col-span-2">
               <label class="block text-[10px] font-bold text-purple-800">Common Casting *</label>
               <select id="m-common-select" onchange="toggleCommonCastingInput()" class="w-full bg-purple-50 border border-purple-300 rounded-xl p-2 font-bold text-purple-950">
                 <option value="Not Applicable">Not Applicable</option>
@@ -460,10 +506,10 @@
               </select>
             </div>
 
-            <!-- Auto-populated Common Casting Name Box (Shown when Applicable is chosen) -->
+            <!-- Common Casting Name Wrapper -->
             <div id="m-common-name-wrapper" class="hidden col-span-2 sm:col-span-4 bg-purple-50 border border-purple-300 p-2.5 rounded-xl">
               <label class="block text-[11px] font-extrabold text-purple-900 mb-1">
-                Common Casting ग्रुपचे नाव (नवीन पार्टसाठी आधी सेव्ह केलेले नाव या यादीतून निवडा):
+                Common Casting ग्रुपचे नाव (या ग्रुपमधील सर्व Cells/Lines ना Capacity प्रमाणे कास्टिंग आपोआप वाटले जाईल):
               </label>
               <input type="text" id="m-common-cast" list="dl-commoncast" placeholder="Common Casting - Part Name" class="w-full bg-white border border-purple-400 rounded-xl p-2 font-extrabold text-purple-950">
             </div>
@@ -513,8 +559,10 @@
         </div>
 
         <datalist id="dl-lines"></datalist>
+        <datalist id="dl-partnos"></datalist>
         <datalist id="dl-customers"></datalist>
         <datalist id="dl-plants"></datalist>
+        <datalist id="dl-cells"><option value="Cell-1"><option value="Cell-2"><option value="Cell-3"></datalist>
         <datalist id="dl-commoncast"></datalist>
         <datalist id="dl-prodsup"></datalist>
         <datalist id="dl-qualsup"></datalist>
@@ -595,22 +643,34 @@
     ];
 
     // Master & App State
-    let masterLines = JSON.parse(localStorage.getItem('mm_lines_v6')) || [
+    let masterLines = JSON.parse(localStorage.getItem('mm_lines_v7')) || [
       {
-        name: "Bracket Housing", partNo: "P-101", cycleTime: 45, capacity: 38896,
-        customer: "Cummins", plant: "Plant-1 / Bldg-A", rate: 450, commonCast: "Not Applicable",
+        id: "L1", name: "Bracket Housing", partNo: "P-101", cellNo: "Cell-1",
+        cycleTime: 45, capacity: 38896, customer: "Cummins", plant: "Plant-1",
+        rate: 450, commonCast: "Common Casting - Bracket Housing",
         prodSup: "Ramesh", prodSupPhone: "", prodHead: "Sunil", prodHeadPhone: "",
         qualSup: "Suresh", qualSupPhone: "", qualHead: "Vinayak", qualHeadPhone: ""
       }
     ];
-    let linePlans = JSON.parse(localStorage.getItem('mm_plans_v6')) || {};
-    let entries = JSON.parse(localStorage.getItem('mm_entries_v6')) || [];
-    let currentUser = { name: "Guest", role: "VIEW", allowedLines: [] };
+    let linePlans = JSON.parse(localStorage.getItem('mm_plans_v7')) || {};
+    let entries = JSON.parse(localStorage.getItem('mm_entries_v7')) || [];
+    let currentUser = { name: "Guest", role: "VIEW", allowedKeys: [] };
     let charts = { disp: null, prod: null, rej: null, loss: null };
 
+    function getLineKey(l) {
+      return l.id || `${l.name}__${l.cellNo || 'NA'}`;
+    }
+    function getLineDisplayLabel(l) {
+      const cellTag = (l.cellNo && l.cellNo !== 'Not Applicable') ? ` [${l.cellNo}]` : '';
+      return `${l.name} (${l.partNo})${cellTag}`;
+    }
+
     window.onload = () => {
-      document.getElementById('prod-date').valueAsDate = new Date();
-      document.getElementById('qual-date').valueAsDate = new Date();
+      const today = new Date();
+      document.getElementById('prod-date').valueAsDate = today;
+      document.getElementById('qual-date').valueAsDate = today;
+      document.getElementById('matrix-month').value = today.toISOString().slice(0, 7);
+
       renderLossInputs();
       refreshDropdowns();
       checkAutoLoginFromUrl();
@@ -629,36 +689,48 @@
     }
 
     function syncFromFirebase() {
-      db.collection('dt_master_v6').doc('config').onSnapshot(doc => {
+      db.collection('dt_master_v7').doc('config').onSnapshot(doc => {
         if (doc.exists) {
           const d = doc.data();
           if (d.lines) masterLines = d.lines;
           if (d.plans) linePlans = d.plans;
-          localStorage.setItem('mm_lines_v6', JSON.stringify(masterLines));
-          localStorage.setItem('mm_plans_v6', JSON.stringify(linePlans));
+          localStorage.setItem('mm_lines_v7', JSON.stringify(masterLines));
+          localStorage.setItem('mm_plans_v7', JSON.stringify(linePlans));
           refreshDropdowns();
           renderAll();
         }
       });
 
-      db.collection('dt_entries_v6').orderBy('id', 'desc').limit(400).onSnapshot(snap => {
+      db.collection('dt_entries_v7').orderBy('id', 'desc').limit(500).onSnapshot(snap => {
         entries = snap.docs.map(d => d.data());
-        localStorage.setItem('mm_entries_v6', JSON.stringify(entries));
+        localStorage.setItem('mm_entries_v7', JSON.stringify(entries));
         renderAll();
       });
     }
 
     function pushMasterToCloud() {
-      localStorage.setItem('mm_lines_v6', JSON.stringify(masterLines));
-      localStorage.setItem('mm_plans_v6', JSON.stringify(linePlans));
-      db.collection('dt_master_v6').doc('config').set({
+      localStorage.setItem('mm_lines_v7', JSON.stringify(masterLines));
+      localStorage.setItem('mm_plans_v7', JSON.stringify(linePlans));
+      db.collection('dt_master_v7').doc('config').set({
         lines: masterLines, plans: linePlans
       }, { merge: true });
     }
 
-    // ==========================================
-    // COMMON CASTING APPLICABLE / NOT APPLICABLE UI LOGIC
-    // ==========================================
+    function toggleCellNoInput() {
+      const sel = document.getElementById('m-cell-select').value;
+      const wrap = document.getElementById('m-cell-wrapper');
+      const inp = document.getElementById('m-cell-no');
+      if (sel === 'Applicable') {
+        wrap.classList.remove('hidden');
+        if (!inp.value || inp.value === 'Not Applicable') inp.value = 'Cell-1';
+        inp.required = true;
+      } else {
+        wrap.classList.add('hidden');
+        inp.value = 'Not Applicable';
+        inp.required = false;
+      }
+    }
+
     function toggleCommonCastingInput() {
       const sel = document.getElementById('m-common-select').value;
       const wrapper = document.getElementById('m-common-name-wrapper');
@@ -708,39 +780,37 @@
     }
 
     function refreshDropdowns() {
-      const lineNames = masterLines.map(l => l.name);
-      const lineOpts = masterLines.map(l => `<option value="${l.name}">${l.name} (${l.partNo})</option>`).join('');
+      const lineOpts = masterLines.map(l => `<option value="${getLineKey(l)}">${getLineDisplayLabel(l)}</option>`).join('');
       document.getElementById('plan-line').innerHTML = lineOpts;
 
       const myLines = (currentUser.role === 'ProdSup' || currentUser.role === 'QualSup')
-        ? masterLines.filter(l => currentUser.allowedLines.includes(l.name))
+        ? masterLines.filter(l => currentUser.allowedKeys.includes(getLineKey(l)))
         : masterLines;
-      const myLineOpts = myLines.map(l => `<option value="${l.name}">${l.name} (${l.partNo})</option>`).join('');
+      const myLineOpts = myLines.map(l => `<option value="${getLineKey(l)}">${getLineDisplayLabel(l)}</option>`).join('');
 
       document.getElementById('prod-line').innerHTML = myLineOpts;
       document.getElementById('qual-line').innerHTML = myLineOpts;
-      showCommonCastingHint();
+      previewCastingDivision();
 
       const customers = [...new Set(masterLines.map(l => l.customer).filter(Boolean))];
       const plants = [...new Set(masterLines.map(l => l.plant).filter(Boolean))];
+      const lineNames = [...new Set(masterLines.map(l => l.name).filter(Boolean))];
       const sups = [...new Set([...masterLines.map(l => l.prodSup), ...masterLines.map(l => l.qualSup)].filter(Boolean))];
       const prodHeads = [...new Set(masterLines.map(l => l.prodHead).filter(Boolean))];
       const qualHeads = [...new Set(masterLines.map(l => l.qualHead).filter(Boolean))];
       const allHeads = [...new Set([...prodHeads, ...qualHeads])];
-
-      // Saved Common Casting groups for quick selection on next part
       const savedCommonGroups = [...new Set(masterLines.map(l => l.commonCast).filter(c => c && c !== 'Not Applicable'))];
 
       fillSelect('ceo-f-cust', 'सर्व Customers', customers);
       fillSelect('ceo-f-plant', 'सर्व Plant / Bldg', plants);
-      fillSelect('ceo-f-line', 'सर्व Lines', lineNames);
+      fillSelect('ceo-f-line', 'सर्व Lines / Parts', lineNames);
       fillSelect('ceo-f-sup', 'सर्व Supervisors', sups);
-      fillSelect('ceo-f-head', 'सर्व Heads (Prod/Qual)', allHeads);
+      fillSelect('ceo-f-head', 'सर्व Heads', allHeads);
 
-      fillSelect('tbl-f-cust', 'सर्व Customers', customers);
-      fillSelect('tbl-f-plant', 'सर्व Plant / Bldg', plants);
-      fillSelect('tbl-f-sup', 'सर्व Supervisors', sups);
-      fillSelect('tbl-f-head', 'सर्व Heads', allHeads);
+      fillSelect('mtx-f-cust', 'सर्व Customers', customers);
+      fillSelect('mtx-f-plant', 'सर्व Plant / Bldg', plants);
+      fillSelect('mtx-f-line', 'सर्व Lines / Parts', lineNames);
+      fillSelect('mtx-f-common', 'सर्व Common Casting', savedCommonGroups);
 
       let userOpts = `<option value="ADMIN|Sachin">Admin (Sachin - Full Access)</option>`;
       let headQuickOpts = `<option value="">-- तुमचे नाव (Head) निवडा --</option>`;
@@ -764,6 +834,7 @@
       document.getElementById('notif-quick-head').innerHTML = headQuickOpts;
 
       fillDatalist('dl-lines', lineNames);
+      fillDatalist('dl-partnos', masterLines.map(l => l.partNo));
       fillDatalist('dl-customers', customers);
       fillDatalist('dl-plants', plants);
       fillDatalist('dl-commoncast', savedCommonGroups);
@@ -790,6 +861,7 @@
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('bg-emerald-700', 'text-white'));
       document.getElementById('tab-' + tabId).classList.add('bg-emerald-700', 'text-white');
       if (tabId === 'plant') loadExistingPlan();
+      if (tabId === 'shop') renderMatrixTable();
     }
 
     function openLoginModal() { document.getElementById('modal-login').classList.remove('hidden'); }
@@ -797,24 +869,25 @@
 
     function applyUserRole(role, name) {
       if (role === 'ADMIN') {
-        currentUser = { name: "Sachin (Admin)", role: "ADMIN", allowedLines: masterLines.map(l => l.name) };
+        currentUser = { name: "Sachin (Admin)", role: "ADMIN", allowedKeys: masterLines.map(l => getLineKey(l)) };
         document.getElementById('master-locked-msg').classList.add('hidden');
         document.getElementById('master-content').classList.remove('hidden');
       } else {
-        let lines = [];
-        if (role === 'ProdSup') lines = masterLines.filter(l => l.prodSup === name).map(l => l.name);
-        if (role === 'QualSup') lines = masterLines.filter(l => l.qualSup === name).map(l => l.name);
-        if (role === 'ProdHead') lines = masterLines.filter(l => l.prodHead === name).map(l => l.name);
-        if (role === 'QualHead') lines = masterLines.filter(l => l.qualHead === name).map(l => l.name);
+        let keys = [];
+        if (role === 'ProdSup') keys = masterLines.filter(l => l.prodSup === name).map(l => getLineKey(l));
+        if (role === 'QualSup') keys = masterLines.filter(l => l.qualSup === name).map(l => getLineKey(l));
+        if (role === 'ProdHead') keys = masterLines.filter(l => l.prodHead === name).map(l => getLineKey(l));
+        if (role === 'QualHead') keys = masterLines.filter(l => l.qualHead === name).map(l => getLineKey(l));
 
-        currentUser = { name, role, allowedLines: lines };
+        currentUser = { name, role, allowedKeys: keys };
         document.getElementById('master-locked-msg').classList.remove('hidden');
         document.getElementById('master-content').classList.add('hidden');
       }
 
+      const assignedNames = masterLines.filter(l => currentUser.allowedKeys.includes(getLineKey(l))).map(l => getLineDisplayLabel(l));
       document.getElementById('current-user-badge').textContent = `लॉगिन: ${currentUser.name} (${currentUser.role})`;
-      document.getElementById('prod-line-lock-msg').textContent = `Assigned Lines: ${currentUser.allowedLines.join(', ') || 'कोणतीही नाही'}`;
-      document.getElementById('qual-line-lock-msg').textContent = `Assigned Lines: ${currentUser.allowedLines.join(', ') || 'कोणतीही नाही'}`;
+      document.getElementById('prod-line-lock-msg').textContent = `Assigned: ${assignedNames.join(', ') || 'कोणतीही नाही'}`;
+      document.getElementById('qual-line-lock-msg').textContent = `Assigned: ${assignedNames.join(', ') || 'कोणतीही नाही'}`;
       refreshDropdowns();
       renderAll();
     }
@@ -842,7 +915,7 @@
 
     function canUserManageEntry(entry) {
       if (currentUser.role === 'ADMIN') return true;
-      const lineObj = masterLines.find(l => l.name === entry.line);
+      const lineObj = masterLines.find(l => getLineKey(l) === entry.lineKey || l.name === entry.line);
       if (!lineObj) return false;
       if (entry.type === 'PROD' && currentUser.role === 'ProdHead' && lineObj.prodHead === currentUser.name) return true;
       if (entry.type === 'QUAL' && currentUser.role === 'QualHead' && lineObj.qualHead === currentUser.name) return true;
@@ -850,44 +923,62 @@
     }
 
     // ==========================================
-    // COMMON CASTING PRO-RATA DIVISION BY CAPACITY
+    // COMMON CASTING AUTO-DIVISION BY CELL CAPACITY
     // ==========================================
-    function showCommonCastingHint() {
-      const lineName = document.getElementById('prod-line').value;
-      const lineObj = masterLines.find(l => l.name === lineName);
-      const hintBox = document.getElementById('common-casting-hint');
+    function previewCastingDivision() {
+      const key = document.getElementById('prod-line').value;
+      const lineObj = masterLines.find(l => getLineKey(l) === key);
+      const totalIncoming = parseInt(document.getElementById('prod-incoming').value) || 0;
+      const box = document.getElementById('common-casting-hint');
+
       if (!lineObj || !lineObj.commonCast || lineObj.commonCast === 'Not Applicable') {
-        hintBox.classList.add('hidden');
+        box.classList.add('hidden');
         return;
       }
+
       const groupLines = masterLines.filter(l => l.commonCast === lineObj.commonCast);
       if (groupLines.length <= 1) {
-        hintBox.classList.add('hidden');
+        box.classList.add('hidden');
         return;
       }
+
       const totalCap = groupLines.reduce((s, l) => s + (l.capacity || 1), 0);
-      const breakdown = groupLines.map(l => `${l.name}: ${Math.round(((l.capacity || 1) / totalCap) * 100)}%`).join(' | ');
-      hintBox.innerHTML = `ℹ️ <b>${lineObj.commonCast}:</b> तुम्ही येथे टाकलेले कास्टिंग या ग्रुपमधील सर्व Lines ना त्यांच्या Capacity प्रमाणे आपोआप विभागले जाईल (${breakdown}).`;
-      hintBox.classList.remove('hidden');
+      const splitDetails = groupLines.map(l => {
+        const sharePct = ((l.capacity || 1) / totalCap);
+        const allotted = Math.round(totalIncoming * sharePct);
+        return `<b>${getLineDisplayLabel(l)}</b>: ${Math.round(sharePct * 100)}% → <b>${allotted} नग</b>`;
+      }).join(' | ');
+
+      box.innerHTML = `
+        <p>🔗 <b>Common Casting (${lineObj.commonCast}) - Auto Division by Cell Capacity:</b></p>
+        <p>${splitDetails}</p>
+      `;
+      box.classList.remove('hidden');
     }
 
-    function getEffectiveIncomingCasting(lineObj) {
-      const directIncoming = entries.filter(e => e.line === lineObj.name).reduce((s, e) => s + (e.incoming || 0), 0);
+    function getAllottedCastingForLine(lineObj, dateFilter = null) {
+      const relevantEntries = dateFilter ? entries.filter(e => e.date === dateFilter) : entries;
+      const myKey = getLineKey(lineObj);
+
       if (!lineObj.commonCast || lineObj.commonCast === 'Not Applicable') {
-        return directIncoming;
+        return relevantEntries.filter(e => (e.lineKey === myKey || e.line === lineObj.name)).reduce((s, e) => s + (e.incoming || 0), 0);
       }
+
       const groupLines = masterLines.filter(l => l.commonCast === lineObj.commonCast);
       const totalGroupCap = groupLines.reduce((s, l) => s + (l.capacity || 1), 0);
-      const totalGroupIncoming = entries.filter(e => groupLines.some(gl => gl.name === e.line)).reduce((s, e) => s + (e.incoming || 0), 0);
-      const myShareRatio = (lineObj.capacity || 1) / totalGroupCap;
-      return Math.round(totalGroupIncoming * myShareRatio);
+      const myRatio = (lineObj.capacity || 1) / totalGroupCap;
+
+      const totalGroupIncoming = relevantEntries
+        .filter(e => groupLines.some(gl => getLineKey(gl) === e.lineKey || gl.name === e.line))
+        .reduce((s, e) => s + (e.incoming || 0), 0);
+
+      return Math.round(totalGroupIncoming * myRatio);
     }
 
     // ==========================================
     // PLANT HEAD PLANNING MATH
     // ==========================================
-    function calculatePlanMetrics(lineName, sched, workDays, fg, wip, casting, rejPct) {
-      const lineObj = masterLines.find(l => l.name === lineName) || { cycleTime: 60, capacity: 0, rate: 0 };
+    function calculatePlanMetrics(lineObj, sched, workDays, fg, wip, casting, rejPct) {
       const cycleSec = lineObj.cycleTime || 60;
       const cap = lineObj.capacity || calcMonthlyCapacityFromCycle(cycleSec);
       const capOverload = sched > cap;
@@ -911,7 +1002,8 @@
     }
 
     function previewPlanMath() {
-      const lineName = document.getElementById('plan-line').value;
+      const key = document.getElementById('plan-line').value;
+      const lineObj = masterLines.find(l => getLineKey(l) === key);
       const sched = parseInt(document.getElementById('plan-schedule').value) || 0;
       const days = parseInt(document.getElementById('plan-days').value) || 26;
       const fg = parseInt(document.getElementById('plan-fg').value) || 0;
@@ -919,12 +1011,12 @@
       const casting = parseInt(document.getElementById('plan-casting').value) || 0;
       const rejPct = parseFloat(document.getElementById('plan-rej-pct').value) || 0;
 
-      if (!lineName || !sched) return;
-      const m = calculatePlanMetrics(lineName, sched, days, fg, wip, casting, rejPct);
+      if (!lineObj || !sched) return;
+      const m = calculatePlanMetrics(lineObj, sched, days, fg, wip, casting, rejPct);
 
       let html = `
         <div class="text-[11px] font-extrabold text-blue-900 mb-1">
-          Master Cycle Time: ${m.cycleSec} सेकंद | Auto Monthly Capacity: ${m.cap} नग
+          Cycle Time: ${m.cycleSec} सेकंद | Auto Monthly Capacity: ${m.cap} नग
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-bold">
           <div class="bg-white p-2 rounded-lg border">उत्पादन गरज (Rej सह): <span class="text-emerald-700">${m.grossProdWithRej} नग</span></div>
@@ -936,14 +1028,14 @@
 
       if (m.capOverload) {
         html += `<div class="p-2 bg-rose-100 border border-rose-400 text-rose-900 rounded-lg font-extrabold">
-          ⚠️ CAPACITY ALERT: शेड्यूल (${sched}) हे Line च्या Monthly Capacity (${m.cap}) पेक्षा जास्त आहे!
+          ⚠️ CAPACITY ALERT: शेड्यूल (${sched}) हे Monthly Capacity (${m.cap}) पेक्षा जास्त आहे!
         </div>`;
       }
 
       if (m.shortfallQty > 0) {
         html += `<div class="p-2.5 bg-amber-100 border border-amber-400 text-amber-950 rounded-lg font-bold">
           🚨 SCHEDULE ACHIEVE होणार नाही! (${m.shortfallQty} नग कमी पडतील / ~${m.extraDaysNeeded} दिवस कमी आहेत).<br>
-          <b>बॅकअप प्लॅन:</b> मंगळवारच्या (Tuesday) साप्ताहिक सुट्टीच्या दिवशी Line चालू ठेवावी किंवा लंच व टी-टाईम (2 तास) मध्ये Line चालवावी.
+          <b>बॅकअप प्लॅन:</b> मंगळवारच्या (Tuesday) सुट्टीच्या दिवशी किंवा लंच व टी-टाईम (2 तास) मध्ये Line चालवावी.
         </div>`;
       } else {
         html += `<div class="p-2 bg-emerald-100 text-emerald-900 rounded-lg font-bold">
@@ -955,8 +1047,8 @@
     }
 
     function loadExistingPlan() {
-      const lineName = document.getElementById('plan-line').value;
-      const p = linePlans[lineName];
+      const key = document.getElementById('plan-line').value;
+      const p = linePlans[key];
       if (p) {
         document.getElementById('plan-schedule').value = p.sched;
         document.getElementById('plan-days').value = p.days;
@@ -974,8 +1066,8 @@
         alert('फक्त Production Head किंवा Admin मासिक प्लॅन सेट करू शकतात!');
         return;
       }
-      const lineName = document.getElementById('plan-line').value;
-      linePlans[lineName] = {
+      const key = document.getElementById('plan-line').value;
+      linePlans[key] = {
         sched: parseInt(document.getElementById('plan-schedule').value),
         days: parseInt(document.getElementById('plan-days').value),
         fg: parseInt(document.getElementById('plan-fg').value),
@@ -985,11 +1077,11 @@
       };
       pushMasterToCloud();
       renderAll();
-      alert(`${lineName} चा मासिक प्लॅन सेव्ह झाला!`);
+      alert('मासिक प्लॅन सेव्ह झाला!');
     }
 
     // ==========================================
-    // SUBMIT ENTRIES + WHATSAPP AUTO-LOGIN LINK
+    // SUBMIT ENTRIES + WHATSAPP
     // ==========================================
     function showWhatsAppModal(title, text, phone, message) {
       const cleanPhone = (phone || '').replace(/\D/g, '');
@@ -1003,8 +1095,8 @@
     function submitProdEntry(e) {
       e.preventDefault();
       const editId = document.getElementById('prod-edit-id').value;
-      const lineName = document.getElementById('prod-line').value;
-      const lineObj = masterLines.find(l => l.name === lineName) || {};
+      const key = document.getElementById('prod-line').value;
+      const lineObj = masterLines.find(l => getLineKey(l) === key) || {};
 
       let losses = {}, totalLossMin = 0;
       LOSS_CATEGORIES.forEach((cat, idx) => {
@@ -1019,8 +1111,10 @@
         type: 'PROD',
         date: document.getElementById('prod-date').value,
         shift: document.getElementById('prod-shift').value,
-        line: lineName,
+        lineKey: key,
+        line: lineObj.name || '',
         partNo: lineObj.partNo || '',
+        cellNo: lineObj.cellNo || 'Not Applicable',
         customer: lineObj.customer || '',
         plant: lineObj.plant || '',
         commonCast: lineObj.commonCast || 'Not Applicable',
@@ -1044,6 +1138,7 @@
       document.getElementById('prod-edit-badge').classList.add('hidden');
       e.target.reset();
       document.getElementById('prod-date').valueAsDate = new Date();
+      previewCastingDivision();
 
       const approveLink = `https://sachinpachore1983-dot.github.io/mahabal-portal/dispatch-tracker/?head=${encodeURIComponent('ProdHead|' + lineObj.prodHead)}`;
       if (!editId) {
@@ -1051,14 +1146,14 @@
           "Production नोंद सेव्ह (Immature)",
           `Production Head (${lineObj.prodHead}) यांना अप्रूव्हलसाठी WhatsApp पाठवा:`,
           lineObj.prodHeadPhone,
-          `नमस्कार ${lineObj.prodHead},\n*Production Approval Alert*\nLine: *${lineName}* (${lineObj.partNo})\nDate: ${entry.date} (${entry.shift})\nCast In: ${entry.incoming} | Prod: ${entry.prodQty} | Disp: ${entry.dispQty} | Loss: ${totalLossMin}m\nApprove/Reject करण्यासाठी क्लिक करा:\n${approveLink}`
+          `नमस्कार ${lineObj.prodHead},\n*Production Approval Alert*\nLine: *${getLineDisplayLabel(lineObj)}*\nDate: ${entry.date} (${entry.shift})\nCast In: ${entry.incoming} | Prod: ${entry.prodQty} | Disp: ${entry.dispQty} | Loss: ${totalLossMin}m\nApprove/Reject करण्यासाठी क्लिक करा:\n${approveLink}`
         );
       } else {
         showWhatsAppModal(
           "डेटा एडिट केला गेला",
           `Production Supervisor (${lineObj.prodSup}) यांना बदलाची माहिती WhatsApp वर पाठवा:`,
           lineObj.prodSupPhone,
-          `नमस्कार ${lineObj.prodSup},\nतुमच्या *${lineName}* (${entry.date} - ${entry.shift}) च्या नोंदीमध्ये *${currentUser.name}* यांनी सुधारणा (Edit) करून डेटा अपडेट केला आहे.`
+          `नमस्कार ${lineObj.prodSup},\nतुमच्या *${getLineDisplayLabel(lineObj)}* (${entry.date} - ${entry.shift}) च्या नोंदीमध्ये *${currentUser.name}* यांनी सुधारणा (Edit) केली आहे.`
         );
       }
     }
@@ -1066,8 +1161,8 @@
     function submitQualEntry(e) {
       e.preventDefault();
       const editId = document.getElementById('qual-edit-id').value;
-      const lineName = document.getElementById('qual-line').value;
-      const lineObj = masterLines.find(l => l.name === lineName) || {};
+      const key = document.getElementById('qual-line').value;
+      const lineObj = masterLines.find(l => getLineKey(l) === key) || {};
 
       const oldEntry = editId ? entries.find(x => x.id === parseInt(editId)) : null;
       const entry = {
@@ -1075,8 +1170,10 @@
         type: 'QUAL',
         date: document.getElementById('qual-date').value,
         shift: document.getElementById('qual-shift').value,
-        line: lineName,
+        lineKey: key,
+        line: lineObj.name || '',
         partNo: lineObj.partNo || '',
+        cellNo: lineObj.cellNo || 'Not Applicable',
         customer: lineObj.customer || '',
         plant: lineObj.plant || '',
         commonCast: lineObj.commonCast || 'Not Applicable',
@@ -1109,14 +1206,14 @@
           "Quality नोंद सेव्ह (Immature)",
           `Quality Head (${lineObj.qualHead}) यांना अप्रूव्हलसाठी WhatsApp पाठवा:`,
           lineObj.qualHeadPhone,
-          `नमस्कार ${lineObj.qualHead},\n*Quality Approval Alert*\nLine: *${lineName}* (${lineObj.partNo})\nDate: ${entry.date} (${entry.shift})\nMach Rej: ${entry.machRej} | Foundry Rej: ${entry.fdyRej} | Hold: ${entry.holdQty} | Rework: ${entry.rewQty}\nApprove/Reject करण्यासाठी क्लिक करा:\n${approveLink}`
+          `नमस्कार ${lineObj.qualHead},\n*Quality Approval Alert*\nLine: *${getLineDisplayLabel(lineObj)}*\nDate: ${entry.date} (${entry.shift})\nMach Rej: ${entry.machRej} | Foundry Rej: ${entry.fdyRej} | Hold: ${entry.holdQty}\nApprove/Reject करण्यासाठी क्लिक करा:\n${approveLink}`
         );
       } else {
         showWhatsAppModal(
           "Quality डेटा एडिट केला गेला",
           `Quality Supervisor (${lineObj.qualSup}) यांना बदलाची माहिती WhatsApp वर पाठवा:`,
           lineObj.qualSupPhone,
-          `नमस्कार ${lineObj.qualSup},\nतुमच्या *${lineName}* (${entry.date} - ${entry.shift}) च्या Quality नोंदीमध्ये *${currentUser.name}* यांनी सुधारणा (Edit) केली आहे.`
+          `नमस्कार ${lineObj.qualSup},\nतुमच्या *${getLineDisplayLabel(lineObj)}* (${entry.date} - ${entry.shift}) च्या Quality नोंदीमध्ये *${currentUser.name}* यांनी सुधारणा (Edit) केली आहे.`
         );
       }
     }
@@ -1125,8 +1222,8 @@
       const idx = entries.findIndex(x => x.id === entry.id);
       if (idx > -1) entries[idx] = entry;
       else entries.unshift(entry);
-      localStorage.setItem('mm_entries_v6', JSON.stringify(entries));
-      db.collection('dt_entries_v6').doc(String(entry.id)).set(entry);
+      localStorage.setItem('mm_entries_v7', JSON.stringify(entries));
+      db.collection('dt_entries_v7').doc(String(entry.id)).set(entry);
       renderAll();
     }
 
@@ -1139,28 +1236,26 @@
       const entry = entries[idx];
 
       if (!canUserManageEntry(entry)) {
-        alert(entry.type === 'PROD'
-          ? 'हा Production डेटा फक्त या Line चे Production Head (किंवा Admin) Approve/Reject करू शकतात!'
-          : 'हा Quality डेटा फक्त या Line चे Quality Head (किंवा Admin) Approve/Reject करू शकतात!');
+        alert('तुम्हाला या विभागाचा डेटा Approve/Reject करण्याचा अधिकार नाही!');
         return;
       }
 
       const remark = prompt(decision === 'Approved'
         ? 'Approval शेरा (ऐच्छिक):'
-        : 'डेटा Reject करण्याचे नेमके कारण लिहा (Supervisor ला दिसेल):', decision === 'Approved' ? 'Approved OK' : '');
+        : 'डेटा Reject करण्याचे कारण लिहा (Supervisor ला दिसेल):', decision === 'Approved' ? 'Approved OK' : '');
 
       if (remark === null) return;
 
       entries[idx].status = decision;
       entries[idx].headRemark = `${decision} by ${currentUser.name}: ${remark}`;
-      localStorage.setItem('mm_entries_v6', JSON.stringify(entries));
-      db.collection('dt_entries_v6').doc(String(id)).update({
+      localStorage.setItem('mm_entries_v7', JSON.stringify(entries));
+      db.collection('dt_entries_v7').doc(String(id)).update({
         status: decision,
         headRemark: entries[idx].headRemark
       });
       renderAll();
 
-      const lineObj = masterLines.find(l => l.name === entry.line) || {};
+      const lineObj = masterLines.find(l => getLineKey(l) === entry.lineKey || l.name === entry.line) || {};
       const supName = entry.type === 'PROD' ? lineObj.prodSup : lineObj.qualSup;
       const supPhone = entry.type === 'PROD' ? lineObj.prodSupPhone : lineObj.qualSupPhone;
 
@@ -1168,7 +1263,7 @@
         `डेटा ${decision} झाला!`,
         `Supervisor (${supName}) यांना तुमचा रिप्लाय WhatsApp वर पाठवा:`,
         supPhone,
-        `नमस्कार ${supName},\n*Mahabal Metals - Head Reply*\nLine: *${entry.line}* (${entry.date} - ${entry.shift})\nStatus: *${decision}*\nशेरा (Remark): ${remark}\n- ${currentUser.name}`
+        `नमस्कार ${supName},\n*Mahabal Metals - Head Reply*\nLine: *${entry.line}* (${entry.date} - ${entry.shift})\nStatus: *${decision}*\nशेरा: ${remark}\n- ${currentUser.name}`
       );
     }
 
@@ -1190,7 +1285,7 @@
         document.getElementById('prod-edit-badge').classList.remove('hidden');
         document.getElementById('prod-date').value = e.date;
         document.getElementById('prod-shift').value = e.shift;
-        document.getElementById('prod-line').value = e.line;
+        document.getElementById('prod-line').value = e.lineKey || e.line;
         document.getElementById('prod-incoming').value = e.incoming;
         document.getElementById('prod-qty').value = e.prodQty;
         document.getElementById('prod-dispatch').value = e.dispQty;
@@ -1203,7 +1298,7 @@
         document.getElementById('qual-edit-badge').classList.remove('hidden');
         document.getElementById('qual-date').value = e.date;
         document.getElementById('qual-shift').value = e.shift;
-        document.getElementById('qual-line').value = e.line;
+        document.getElementById('qual-line').value = e.lineKey || e.line;
         document.getElementById('qual-mach-rej').value = e.machRej || 0;
         document.getElementById('qual-fdy-rej').value = e.fdyRej || 0;
         document.getElementById('qual-hold-qty').value = e.holdQty || 0;
@@ -1219,8 +1314,8 @@
       if (pwd !== 'ADMIN@2026') { alert('चुकीचा पासवर्ड!'); return; }
 
       entries = entries.filter(x => x.id !== id);
-      localStorage.setItem('mm_entries_v6', JSON.stringify(entries));
-      db.collection('dt_entries_v6').doc(String(id)).delete();
+      localStorage.setItem('mm_entries_v7', JSON.stringify(entries));
+      db.collection('dt_entries_v7').doc(String(id)).delete();
       renderAll();
     }
 
@@ -1232,14 +1327,22 @@
       const idx = parseInt(document.getElementById('m-edit-idx').value);
       const ct = parseInt(document.getElementById('m-cycle-time').value);
       const cap = calcMonthlyCapacityFromCycle(ct);
+
+      const isCellApp = document.getElementById('m-cell-select').value === 'Applicable';
+      const cellVal = isCellApp ? (document.getElementById('m-cell-no').value.trim() || 'Cell-1') : 'Not Applicable';
+
       const isCommon = document.getElementById('m-common-select').value === 'Applicable';
       const commonName = isCommon
         ? (document.getElementById('m-common-cast').value.trim() || `Common Casting - ${document.getElementById('m-line-name').value.trim()}`)
         : 'Not Applicable';
 
+      const existingId = idx > -1 ? (masterLines[idx].id || 'L' + Date.now()) : ('L' + Date.now());
+
       const obj = {
+        id: existingId,
         name: document.getElementById('m-line-name').value.trim(),
         partNo: document.getElementById('m-part-no').value.trim(),
+        cellNo: cellVal,
         cycleTime: ct,
         capacity: cap,
         customer: document.getElementById('m-customer').value.trim(),
@@ -1262,7 +1365,9 @@
       document.getElementById('m-edit-idx').value = '-1';
       document.getElementById('m-save-btn').textContent = '+ Master मध्ये सेव्ह करा';
       e.target.reset();
+      document.getElementById('m-cell-select').value = 'Not Applicable';
       document.getElementById('m-common-select').value = 'Not Applicable';
+      toggleCellNoInput();
       toggleCommonCastingInput();
       pushMasterToCloud();
       refreshDropdowns();
@@ -1279,6 +1384,15 @@
       document.getElementById('m-customer').value = l.customer;
       document.getElementById('m-plant').value = l.plant;
       document.getElementById('m-rate').value = l.rate;
+
+      if (l.cellNo && l.cellNo !== 'Not Applicable') {
+        document.getElementById('m-cell-select').value = 'Applicable';
+        document.getElementById('m-cell-no').value = l.cellNo;
+      } else {
+        document.getElementById('m-cell-select').value = 'Not Applicable';
+        document.getElementById('m-cell-no').value = 'Not Applicable';
+      }
+      toggleCellNoInput();
 
       if (l.commonCast && l.commonCast !== 'Not Applicable') {
         document.getElementById('m-common-select').value = 'Applicable';
@@ -1303,7 +1417,7 @@
 
     function deleteMasterLine(idx) {
       const l = masterLines[idx];
-      if (confirm(`खात्री आहे का? "${l.name} (${l.partNo})" हा डेटा Master मधून कायमचा Delete होईल.`)) {
+      if (confirm(`खात्री आहे का? "${getLineDisplayLabel(l)}" हा डेटा Master मधून कायमचा Delete होईल.`)) {
         masterLines.splice(idx, 1);
         pushMasterToCloud();
         refreshDropdowns();
@@ -1312,7 +1426,143 @@
     }
 
     // ==========================================
-    // DASHBOARD & GROUPED DATE-WISE TABLE
+    // EXCEL MATRIX TABLE (MATCHING EXCEL FORMAT)
+    // ==========================================
+    function renderMatrixTable() {
+      const monthStr = document.getElementById('matrix-month').value || new Date().toISOString().slice(0, 7);
+      const [year, month] = monthStr.split('-').map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      const fCust = document.getElementById('mtx-f-cust').value;
+      const fPlant = document.getElementById('mtx-f-plant').value;
+      const fLine = document.getElementById('mtx-f-line').value;
+      const fCommon = document.getElementById('mtx-f-common').value;
+
+      let lines = masterLines.filter(l =>
+        (fCust === 'ALL' || l.customer === fCust) &&
+        (fPlant === 'ALL' || l.plant === fPlant) &&
+        (fLine === 'ALL' || l.name === fLine) &&
+        (fCommon === 'ALL' || l.commonCast === fCommon)
+      );
+
+      lines.sort((a, b) => {
+        const ccA = a.commonCast || 'Not Applicable';
+        const ccB = b.commonCast || 'Not Applicable';
+        if (ccA !== ccB) {
+          if (ccA === 'Not Applicable') return 1;
+          if (ccB === 'Not Applicable') return -1;
+          return ccA.localeCompare(ccB);
+        }
+        return (a.name + (a.cellNo || '')).localeCompare(b.name + (b.cellNo || ''));
+      });
+
+      let dayColsHead = '';
+      for (let d = 1; d <= daysInMonth; d++) {
+        dayColsHead += `<th class="p-2 border border-slate-300 text-center min-w-[44px]">${d}</th>`;
+      }
+
+      document.getElementById('matrix-thead').innerHTML = `
+        <tr class="bg-slate-200">
+          <th colspan="3" class="p-2 border border-slate-300 text-center bg-slate-100">Month: ${monthStr}</th>
+          <th colspan="${daysInMonth}" class="p-2 border border-slate-300 text-center bg-emerald-100 text-emerald-950">Date</th>
+        </tr>
+        <tr class="bg-slate-100">
+          <th class="p-2 border border-slate-300 sticky-col-1 bg-slate-100 min-w-[130px]">Line / Part</th>
+          <th class="p-2 border border-slate-300 sticky-col-2 bg-slate-100 min-w-[75px]">Cell No</th>
+          <th class="p-2 border border-slate-300 sticky-col-3 bg-slate-100 min-w-[130px]">Parameter</th>
+          ${dayColsHead}
+        </tr>
+      `;
+
+      const rowDefs = [
+        { key: 'casting', label: 'Casting Received', bg: 'bg-blue-50/40' },
+        { key: 'prodPlan', label: 'Production plan', bg: 'bg-white' },
+        { key: 'actProd', label: 'Actual Production', bg: 'bg-emerald-50/40 font-bold' },
+        { key: 'lossHrs', label: 'Loss (Hrs)', bg: 'bg-white' },
+        { key: 'machRej', label: 'Mach Rej.', bg: 'bg-rose-50/30' },
+        { key: 'fdyRej', label: 'Fdy. Rej', bg: 'bg-orange-50/30' },
+        { key: 'hold', label: 'Hold', bg: 'bg-purple-50/30' },
+        { key: 'dispPlan', label: 'Dispatch Plan', bg: 'bg-white' },
+        { key: 'actDisp', label: 'Actual Dispatch', bg: 'bg-emerald-50/60 font-bold' }
+      ];
+
+      let tbodyHtml = '';
+
+      lines.forEach(l => {
+        const key = getLineKey(l);
+        const plan = linePlans[key];
+        const math = plan ? calculatePlanMetrics(l, plan.sched, plan.days, plan.fg, plan.wip, plan.casting, plan.rejPct) : null;
+        const cellLabel = (l.cellNo && l.cellNo !== 'Not Applicable') ? l.cellNo : '-';
+        const isCommon = l.commonCast && l.commonCast !== 'Not Applicable';
+
+        rowDefs.forEach((rDef, rIdx) => {
+          let cellsHtml = '';
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dateStr = `${monthStr}-${String(d).padStart(2, '0')}`;
+            const dayDateObj = new Date(year, month - 1, d);
+            const isTuesday = dayDateObj.getDay() === 2;
+
+            const dayEntries = entries.filter(e => e.date === dateStr && (e.lineKey === key || e.line === l.name));
+            let val = '';
+
+            if (rDef.key === 'casting') {
+              const cVal = getAllottedCastingForLine(l, dateStr);
+              val = cVal > 0 ? cVal : '';
+            } else if (rDef.key === 'prodPlan') {
+              val = (math && !isTuesday) ? math.dailyProdTarget : (isTuesday ? 'OFF' : '');
+            } else if (rDef.key === 'actProd') {
+              const p = dayEntries.reduce((s, e) => s + (e.prodQty || 0), 0);
+              val = p > 0 ? p : '';
+            } else if (rDef.key === 'lossHrs') {
+              const mins = dayEntries.reduce((s, e) => s + (e.totalLossMin || 0), 0);
+              val = mins > 0 ? (mins / 60).toFixed(1) : '';
+            } else if (rDef.key === 'machRej') {
+              const mr = dayEntries.reduce((s, e) => s + (e.machRej || 0), 0);
+              val = mr > 0 ? mr : '';
+            } else if (rDef.key === 'fdyRej') {
+              const fr = dayEntries.reduce((s, e) => s + (e.fdyRej || 0), 0);
+              val = fr > 0 ? fr : '';
+            } else if (rDef.key === 'hold') {
+              const hd = dayEntries.reduce((s, e) => s + (e.holdQty || 0), 0);
+              val = hd > 0 ? hd : '';
+            } else if (rDef.key === 'dispPlan') {
+              val = (math && !isTuesday) ? math.dailyDispatchTarget : (isTuesday ? 'OFF' : '');
+            } else if (rDef.key === 'actDisp') {
+              const dp = dayEntries.reduce((s, e) => s + (e.dispQty || 0), 0);
+              val = dp > 0 ? dp : '';
+            }
+
+            cellsHtml += `<td class="p-1.5 border border-slate-300 text-center ${isTuesday && val === 'OFF' ? 'bg-slate-200 text-slate-500 text-[9px]' : ''}">${val}</td>`;
+          }
+
+          tbodyHtml += `
+            <tr class="${rDef.bg}">
+              ${rIdx === 0 ? `
+                <td rowspan="9" class="p-2 border border-slate-300 align-top font-extrabold sticky-col-1 bg-white">
+                  ${l.name} (${l.partNo})
+                  ${isCommon ? `<br><span class="inline-block mt-1 px-1.5 py-0.5 bg-purple-100 text-purple-900 rounded text-[9px]">🔗 ${l.commonCast}</span>` : ''}
+                </td>
+                <td rowspan="9" class="p-2 border border-slate-300 align-top text-center font-bold sticky-col-2 bg-white">${cellLabel}</td>
+              ` : ''}
+              <td class="p-1.5 border border-slate-300 font-bold text-slate-700 sticky-col-3 bg-inherit">${rDef.label}</td>
+              ${cellsHtml}
+            </tr>
+          `;
+        });
+      });
+
+      document.getElementById('matrix-tbody').innerHTML = tbodyHtml || `<tr><td colspan="${daysInMonth + 3}" class="p-4 text-center text-slate-500">कोणताही डेटा उपलब्ध नाही.</td></tr>`;
+    }
+
+    function exportMatrixToExcel() {
+      const table = document.getElementById('excel-matrix-table');
+      const monthStr = document.getElementById('matrix-month').value || 'Report';
+      const wb = XLSX.utils.table_to_book(table, { sheet: "DateWise_Matrix" });
+      XLSX.writeFile(wb, `Mahabal_DateWise_Matrix_${monthStr}.xlsx`);
+    }
+
+    // ==========================================
+    // DASHBOARD, COMBINED FG & SHIFT LOG
     // ==========================================
     function resetCeoFilters() {
       ['ceo-f-cust', 'ceo-f-plant', 'ceo-f-line', 'ceo-f-sup', 'ceo-f-head'].forEach(id => document.getElementById(id).value = 'ALL');
@@ -1336,10 +1586,11 @@
     }
 
     function getLineStatus(l) {
-      const plan = linePlans[l.name];
-      const lineEntries = entries.filter(e => e.line === l.name);
+      const key = getLineKey(l);
+      const plan = linePlans[key];
+      const lineEntries = entries.filter(e => e.lineKey === key || e.line === l.name);
 
-      const allottedCasting = getEffectiveIncomingCasting(l);
+      const allottedCasting = getAllottedCastingForLine(l, null);
       const totalProd = lineEntries.reduce((s, e) => s + (e.prodQty || 0), 0);
       const totalDisp = lineEntries.reduce((s, e) => s + (e.dispQty || 0), 0);
       const totalMachRej = lineEntries.reduce((s, e) => s + (e.machRej || 0), 0);
@@ -1352,7 +1603,7 @@
 
       const currentCastingBal = (initCasting + allottedCasting) - totalProd;
       const currentFGBal = (initFG + totalProd - totalMachRej - totalFdyRej - totalHold) - totalDisp;
-      const math = plan ? calculatePlanMetrics(l.name, sched, plan.days, initFG, plan.wip, initCasting, plan.rejPct) : null;
+      const math = plan ? calculatePlanMetrics(l, sched, plan.days, initFG, plan.wip, initCasting, plan.rejPct) : null;
 
       return {
         plan, sched, totalProd, totalDisp, totalMachRej, totalFdyRej, totalHold,
@@ -1368,11 +1619,14 @@
       badge.classList.toggle('hidden', pendingCount === 0);
 
       const filteredLines = getFilteredLinesForCEO();
-      const filteredLineNames = filteredLines.map(l => l.name);
-      const filteredEntries = entries.filter(e => filteredLineNames.includes(e.line));
+      const filteredKeys = filteredLines.map(l => getLineKey(l));
+      const filteredNames = filteredLines.map(l => l.name);
+      const filteredEntries = entries.filter(e => filteredKeys.includes(e.lineKey) || filteredNames.includes(e.line));
 
       let totalSched = 0, totalDisp = 0, totalMachRej = 0, totalFdyRej = 0, totalHold = 0, rejRs = 0, prodLossRs = 0;
       let lineCardsHtml = '';
+
+      const combinedFGMap = {};
 
       filteredLines.forEach(l => {
         const st = getLineStatus(l);
@@ -1383,18 +1637,25 @@
         totalHold += st.totalHold;
         rejRs += (st.totalMachRej + st.totalFdyRej) * l.rate;
 
-        const lineLossMin = entries.filter(e => e.line === l.name).reduce((s, e) => s + (e.totalLossMin || 0), 0);
+        const partKey = `${l.name} (${l.partNo})`;
+        if (!combinedFGMap[partKey]) combinedFGMap[partKey] = { fg: 0, cells: [] };
+        combinedFGMap[partKey].fg += st.currentFGBal;
+        if (l.cellNo && l.cellNo !== 'Not Applicable') combinedFGMap[partKey].cells.push(l.cellNo);
+
+        const lineLossMin = entries.filter(e => e.lineKey === getLineKey(l) || e.line === l.name).reduce((s, e) => s + (e.totalLossMin || 0), 0);
         const pcsPerMin = ((22 * 3600) / (l.cycleTime || 60) * 0.85) / (22 * 60);
         prodLossRs += Math.round(lineLossMin * pcsPerMin * l.rate);
 
         const commonTag = (l.commonCast && l.commonCast !== 'Not Applicable')
           ? `<span class="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold">${l.commonCast}</span>` : '';
+        const cellTag = (l.cellNo && l.cellNo !== 'Not Applicable')
+          ? `<span class="text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-bold">${l.cellNo}</span>` : '';
 
         lineCardsHtml += `
           <div class="p-3 rounded-xl border ${st.castingShort ? 'bg-rose-50 border-rose-300' : 'bg-slate-50 border-slate-200'} space-y-1">
             <div class="flex justify-between items-start">
               <div>
-                <span class="font-extrabold text-slate-800">${l.name} (${l.partNo})</span> ${commonTag}
+                <span class="font-extrabold text-slate-800">${l.name} (${l.partNo})</span> ${cellTag} ${commonTag}
                 <p class="text-[10px] text-slate-500">${l.customer} | ${l.plant}</p>
                 <p class="text-[10px] text-slate-600">Prod Head: <b>${l.prodHead}</b> | Qual Head: <b>${l.qualHead}</b></p>
               </div>
@@ -1403,11 +1664,19 @@
             <div class="grid grid-cols-3 gap-1 text-[11px] pt-1">
               <div>Disp: <b>${st.totalDisp}/${st.sched}</b></div>
               <div>Cast Bal: <b class="${st.castingShort ? 'text-rose-600' : 'text-emerald-700'}">${st.currentCastingBal}</b></div>
-              <div>FG Bal: <b>${st.currentFGBal}</b></div>
+              <div>Cell FG: <b>${st.currentFGBal}</b></div>
             </div>
           </div>
         `;
       });
+
+      document.getElementById('combined-fg-cards').innerHTML = Object.entries(combinedFGMap).map(([pName, info]) => `
+        <div class="p-2.5 bg-indigo-50/70 border border-indigo-200 rounded-xl">
+          <p class="font-extrabold text-indigo-950 truncate">${pName}</p>
+          <p class="text-base font-extrabold text-emerald-700 mt-0.5">${info.fg} नग FG</p>
+          <p class="text-[10px] text-slate-500">${info.cells.length > 0 ? 'Cells: ' + info.cells.join(', ') : 'Single Line'}</p>
+        </div>
+      `).join('') || '<p class="text-slate-500">माहिती उपलब्ध नाही.</p>';
 
       document.getElementById('ceo-line-cards').innerHTML = lineCardsHtml || '<p class="text-slate-500">निवडलेल्या फिल्टरनुसार डेटा नाही.</p>';
       document.getElementById('kpi-dispatch-pct').textContent = (totalSched ? Math.round((totalDisp / totalSched) * 100) : 0) + '%';
@@ -1422,12 +1691,13 @@
         if (!st.plan) return '';
         return `
           <div class="p-3 bg-slate-50 border rounded-xl">
-            <p class="font-extrabold">${l.name} (${l.partNo}) | Schedule: ${st.sched} (Cap: ${l.capacity} | CT: ${l.cycleTime}s)</p>
+            <p class="font-extrabold">${getLineDisplayLabel(l)} | Schedule: ${st.sched} (Cap: ${l.capacity} | CT: ${l.cycleTime}s)</p>
             <p class="text-[11px] text-slate-600">Prod Plan: <b>${st.math.dailyProdTarget}/day</b> | Dispatch Plan: <b>${st.math.dailyDispatchTarget}/day</b> | Cast Bal (Allotted): <b>${st.currentCastingBal}</b></p>
           </div>
         `;
       }).join('') || '<p class="text-slate-500">अजून कोणताही मासिक प्लॅन सेव्ह केलेला नाही.</p>';
 
+      renderMatrixTable();
       renderShopTable();
       renderMasterLists();
       renderDayWiseCharts(filteredLines, filteredEntries);
@@ -1435,7 +1705,6 @@
 
     function renderDayWiseCharts(filteredLines, filteredEntries) {
       const dates = [...new Set(filteredEntries.map(e => e.date))].sort();
-
       let dailyDispPlan = 0, dailyProdPlan = 0;
       filteredLines.forEach(l => {
         const st = getLineStatus(l);
@@ -1503,70 +1772,34 @@
     }
 
     function renderShopTable() {
-      const fCust = document.getElementById('tbl-f-cust').value;
-      const fPlant = document.getElementById('tbl-f-plant').value;
-      const fSup = document.getElementById('tbl-f-sup').value;
-      const fHead = document.getElementById('tbl-f-head').value;
       const fStatus = document.getElementById('tbl-f-status').value;
       const fDate = document.getElementById('tbl-f-date').value;
 
-      const filtered = entries.filter(e => {
-        const lineObj = masterLines.find(l => l.name === e.line) || {};
-        const cust = e.customer || lineObj.customer;
-        const plant = e.plant || lineObj.plant;
-        const pSup = e.prodSup || lineObj.prodSup;
-        const qSup = e.qualSup || lineObj.qualSup;
-        const pHead = e.prodHead || lineObj.prodHead;
-        const qHead = e.qualHead || lineObj.qualHead;
-
-        return (fCust === 'ALL' || cust === fCust) &&
-               (fPlant === 'ALL' || plant === fPlant) &&
-               (fSup === 'ALL' || pSup === fSup || qSup === fSup) &&
-               (fHead === 'ALL' || pHead === fHead || qHead === fHead) &&
-               (fStatus === 'ALL' || e.status === fStatus) &&
-               (!fDate || e.date === fDate);
-      });
-
-      // Sort by Date (descending) AND group Common Casting parts one below another
-      filtered.sort((a, b) => {
-        if (a.date !== b.date) return b.date.localeCompare(a.date);
-        const lineA = masterLines.find(l => l.name === a.line) || {};
-        const lineB = masterLines.find(l => l.name === b.line) || {};
-        const ccA = a.commonCast || lineA.commonCast || 'Not Applicable';
-        const ccB = b.commonCast || lineB.commonCast || 'Not Applicable';
-        if (ccA !== ccB) {
-          if (ccA === 'Not Applicable') return 1;
-          if (ccB === 'Not Applicable') return -1;
-          return ccA.localeCompare(ccB);
-        }
-        return a.line.localeCompare(b.line);
-      });
+      const filtered = entries.filter(e =>
+        (fStatus === 'ALL' || e.status === fStatus) &&
+        (!fDate || e.date === fDate)
+      );
 
       document.getElementById('shop-table-body').innerHTML = filtered.map(e => {
         const canManage = canUserManageEntry(e);
-        const lineObj = masterLines.find(l => l.name === e.line) || {};
-        const commonCast = e.commonCast || lineObj.commonCast || 'Not Applicable';
-        const isCommon = commonCast !== 'Not Applicable';
         const targetHead = e.type === 'PROD' ? (e.prodHead || '-') : (e.qualHead || '-');
         const statusColor = e.status === 'Approved' ? 'bg-emerald-100 text-emerald-800'
           : (e.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+        const cellBadge = (e.cellNo && e.cellNo !== 'Not Applicable') ? `[${e.cellNo}]` : '';
+        const lossHrs = e.totalLossMin ? (e.totalLossMin / 60).toFixed(1) : '0';
 
         return `
-          <tr class="hover:bg-slate-50 ${isCommon ? 'bg-purple-50/40' : ''}">
-            <td class="p-3 font-bold">${e.date}<br><span class="text-[10px] text-slate-400">${e.shift} (${e.type})</span></td>
-            <td class="p-3 font-bold">
-              ${e.line} (${e.partNo || ''})
-              ${isCommon ? `<br><span class="inline-block mt-0.5 px-1.5 py-0.5 bg-purple-100 text-purple-900 rounded text-[10px] font-extrabold">🔗 ${commonCast}</span>` : ''}
-              <br><span class="text-[10px] text-slate-500">${e.customer || ''} | ${e.plant || ''}</span>
-            </td>
-            <td class="p-3 text-[11px]">Sup: <b>${e.submittedBy}</b><br>Head: <b>${targetHead}</b></td>
-            <td class="p-3">Cast: <b>${e.incoming}</b> | Prod: <b>${e.prodQty}</b> | Disp: <b class="text-emerald-700">${e.dispQty}</b></td>
-            <td class="p-3 text-[11px]">Loss: <b>${e.totalLossMin || 0}m</b> | Mach: <b class="text-rose-600">${e.machRej || 0}</b> | Fdy: <b class="text-orange-600">${e.fdyRej || 0}</b> | Hold: <b class="text-purple-700">${e.holdQty || 0}</b></td>
-            <td class="p-3">
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-bold">${e.date}<br><span class="text-[10px] text-slate-400">${e.shift} (${e.type})</span></td>
+            <td class="p-2.5 font-bold">${e.line} (${e.partNo || ''}) ${cellBadge}<br><span class="text-[10px] text-slate-500">${e.customer || ''} | ${e.plant || ''}</span></td>
+            <td class="p-2.5 text-[11px]">Sup: <b>${e.submittedBy}</b><br>Head: <b>${targetHead}</b></td>
+            <td class="p-2.5">Cast: <b>${e.incoming}</b> | Prod: <b>${e.prodQty}</b> | Disp: <b class="text-emerald-700">${e.dispQty}</b></td>
+            <td class="p-2.5 text-[11px]">Loss: <b>${lossHrs}h</b> | Mach: <b class="text-rose-600">${e.machRej || 0}</b> | Fdy: <b class="text-orange-600">${e.fdyRej || 0}</b> | Hold: <b class="text-purple-700">${e.holdQty || 0}</b></td>
+            <td class="p-2.5">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${statusColor}">${e.status}</span>
               ${e.headRemark ? `<p class="text-[10px] text-slate-500 mt-1">${e.headRemark}</p>` : ''}
             </td>
-            <td class="p-3 space-y-1">
+            <td class="p-2.5 space-y-1">
               ${canManage ? `
                 <div class="flex flex-wrap gap-1">
                   <button onclick="handleHeadDecision(${e.id}, 'Approved')" class="px-2 py-1 bg-emerald-600 text-white rounded text-[10px] font-bold">Approve</button>
@@ -1585,7 +1818,7 @@
       document.getElementById('master-lines-list').innerHTML = masterLines.map((l, i) => `
         <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap justify-between items-center gap-2 text-xs">
           <div>
-            <p class="font-extrabold text-slate-800">${l.name} (${l.partNo}) | CT: <span class="text-blue-700">${l.cycleTime}s</span> | Auto Cap: <span class="text-emerald-700">${l.capacity}</span></p>
+            <p class="font-extrabold text-slate-800">${getLineDisplayLabel(l)} | CT: <span class="text-blue-700">${l.cycleTime}s</span> | Auto Cap: <span class="text-emerald-700">${l.capacity}</span></p>
             <p class="text-[11px] text-slate-600">Customer: <b>${l.customer}</b> | Plant: <b>${l.plant}</b> | Common Casting: <b class="text-purple-800">${l.commonCast || 'Not Applicable'}</b></p>
             <p class="text-[11px] text-emerald-800">Prod Sup: <b>${l.prodSup}</b> → Prod Head: <b>${l.prodHead}</b> | Qual Sup: <b>${l.qualSup}</b> → Qual Head: <b>${l.qualHead}</b></p>
           </div>
@@ -1604,14 +1837,15 @@
         : pending.map(e => {
           const canManage = canUserManageEntry(e);
           const headName = e.type === 'PROD' ? e.prodHead : e.qualHead;
+          const cellTag = (e.cellNo && e.cellNo !== 'Not Applicable') ? `[${e.cellNo}]` : '';
           const summary = e.type === 'PROD'
             ? `Cast: ${e.incoming} | Prod: ${e.prodQty} | Disp: ${e.dispQty} | Loss: ${e.totalLossMin}m`
-            : `Mach Rej: ${e.machRej || 0} | Fdy Rej: ${e.fdyRej || 0} | Hold: ${e.holdQty || 0} | Rew: ${e.rewQty || 0}`;
+            : `Mach Rej: ${e.machRej || 0} | Fdy Rej: ${e.fdyRej || 0} | Hold: ${e.holdQty || 0}`;
 
           return `
             <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-2">
               <div>
-                <p class="font-extrabold">${e.line} (${e.date} - ${e.shift}) [${e.type}]</p>
+                <p class="font-extrabold">${e.line} ${cellTag} (${e.date} - ${e.shift}) [${e.type}]</p>
                 <p class="text-[11px] text-slate-600">Assigned Head: <b>${headName}</b> | ${summary}</p>
               </div>
               ${canManage ? `
@@ -1625,13 +1859,6 @@
           `;
         }).join('');
       document.getElementById('modal-notifs').classList.remove('hidden');
-    }
-
-    function exportToExcel() {
-      const ws = XLSX.utils.json_to_sheet(entries);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "DateWise_Report");
-      XLSX.writeFile(wb, "Mahabal_Prod_Dispatch_Report.xlsx");
     }
   </script>
 </body>
