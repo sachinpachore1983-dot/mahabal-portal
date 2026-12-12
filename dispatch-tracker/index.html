@@ -86,7 +86,7 @@
         <button onclick="resetCeoFilters()" class="text-xs font-bold text-emerald-700 underline">फिल्टर रिसेट करा</button>
       </div>
 
-      <!-- Multi-Level Filters (Customer, Plant, Line, Supervisor, Head) -->
+      <!-- Multi-Level Filters -->
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-white p-3 rounded-2xl shadow-sm border border-slate-200 text-xs">
         <select id="ceo-f-cust" onchange="renderAll()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
           <option value="ALL">सर्व Customers</option>
@@ -115,12 +115,12 @@
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <p class="text-[11px] font-bold text-slate-500">एकूण आर्थिक नुकसान (₹)</p>
           <p id="kpi-total-loss-rs" class="text-xl font-extrabold text-rose-600 mt-1">₹ 0</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Rej + Downtime Loss</p>
+          <p id="kpi-loss-split" class="text-[11px] text-slate-500 mt-0.5">Rej + Downtime Loss</p>
         </div>
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-          <p class="text-[11px] font-bold text-slate-500">Rejection Loss (₹)</p>
+          <p class="text-[11px] font-bold text-slate-500">Rejection & Hold (Qty)</p>
           <p id="kpi-rej-loss-rs" class="text-xl font-extrabold text-amber-600 mt-1">₹ 0</p>
-          <p id="kpi-rej-qty" class="text-[11px] text-slate-500 mt-0.5">0 नग रिजेक्ट</p>
+          <p id="kpi-rej-qty" class="text-[11px] text-slate-500 mt-0.5">Mach: 0 | Fdy: 0 | Hold: 0</p>
         </div>
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <p class="text-[11px] font-bold text-slate-500">Immature (Approval बाकी)</p>
@@ -140,7 +140,7 @@
           <canvas id="chart-day-prod" height="190"></canvas>
         </div>
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-          <h3 class="text-xs font-extrabold text-amber-900 mb-2">३. Day-wise Rejection Trend (Qty)</h3>
+          <h3 class="text-xs font-extrabold text-amber-900 mb-2">३. Day-wise Rejection Trend (Machining vs Foundry)</h3>
           <canvas id="chart-day-rej" height="190"></canvas>
         </div>
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
@@ -151,7 +151,7 @@
 
       <!-- Line-wise Summary Cards -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-        <h3 class="text-xs font-extrabold text-slate-700">Line-wise Dispatch, Casting Balance व अलर्ट्स</h3>
+        <h3 class="text-xs font-extrabold text-slate-700">Line-wise Dispatch, Casting Balance (Pro-rata) व अलर्ट्स</h3>
         <div id="ceo-line-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
       </div>
     </section>
@@ -189,7 +189,7 @@
             <input type="number" id="plan-wip" oninput="previewPlanMath()" min="0" value="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
           </div>
           <div>
-            <label class="block font-bold mb-1">Available Casting Stock</label>
+            <label class="block font-bold mb-1">Opening Casting Stock</label>
             <input type="number" id="plan-casting" oninput="previewPlanMath()" min="0" value="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
           </div>
           <div>
@@ -242,13 +242,15 @@
             </div>
             <div class="col-span-2 sm:col-span-1">
               <label class="block font-bold mb-1">Line / Part Name</label>
-              <select id="prod-line" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
+              <select id="prod-line" onchange="showCommonCastingHint()" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></select>
             </div>
           </div>
 
+          <div id="common-casting-hint" class="hidden p-2.5 bg-blue-50 border border-blue-200 text-blue-900 rounded-xl text-[11px] font-bold"></div>
+
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="block font-bold mb-1 text-blue-800">आलेले Casting</label>
+              <label class="block font-bold mb-1 text-blue-800">आलेले Casting (एकूण)</label>
               <input type="number" id="prod-incoming" min="0" required value="0" class="w-full bg-blue-50 border border-blue-300 rounded-xl p-2.5 font-bold">
             </div>
             <div>
@@ -273,7 +275,7 @@
       </div>
     </section>
 
-    <!-- 4. QUALITY SUPERVISOR ENTRY -->
+    <!-- 4. QUALITY SUPERVISOR ENTRY (MACHINING, FOUNDRY REJECTION & HOLD) -->
     <section id="view-qual_entry" class="view-section hidden space-y-4">
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
         <div class="flex justify-between items-center mb-2">
@@ -305,10 +307,19 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <!-- Machining Rejection, Foundry Rejection, Hold & Rework -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div>
-              <label class="block font-bold mb-1 text-rose-700">Rejection Qty</label>
-              <input type="number" id="qual-rej-qty" min="0" required value="0" class="w-full bg-rose-50 border border-rose-300 rounded-xl p-2.5 font-bold">
+              <label class="block font-bold mb-1 text-rose-700">Machining Rejection</label>
+              <input type="number" id="qual-mach-rej" min="0" required value="0" class="w-full bg-rose-50 border border-rose-300 rounded-xl p-2.5 font-bold">
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-orange-700">Foundry Rejection</label>
+              <input type="number" id="qual-fdy-rej" min="0" required value="0" class="w-full bg-orange-50 border border-orange-300 rounded-xl p-2.5 font-bold">
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-purple-700">Hold Qty (होल्ड)</label>
+              <input type="number" id="qual-hold-qty" min="0" required value="0" class="w-full bg-purple-50 border border-purple-300 rounded-xl p-2.5 font-bold">
             </div>
             <div>
               <label class="block font-bold mb-1 text-amber-700">Rework Qty</label>
@@ -317,7 +328,7 @@
           </div>
 
           <div>
-            <label class="block font-bold mb-1">Rejection Category</label>
+            <label class="block font-bold mb-1">Rejection / Hold Category</label>
             <select id="qual-rej-cat" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
               <option value="Tool">Tool</option>
               <option value="Fixture">Fixture</option>
@@ -325,14 +336,15 @@
               <option value="Operator issue">Operator issue</option>
               <option value="Inspector issue">Inspector issue</option>
               <option value="Checking gauges issue">Checking gauges issue</option>
-              <option value="Casting defect">Casting defect</option>
+              <option value="Foundry / Casting defect">Foundry / Casting defect</option>
+              <option value="Hold for MRB / Customer">Hold for MRB / Customer</option>
               <option value="Other">Other</option>
             </select>
           </div>
 
           <div>
-            <label class="block font-bold mb-1">Rejection तपशील (Details)</label>
-            <textarea id="qual-rej-details" rows="2" placeholder="नेमका दोष लिहा..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></textarea>
+            <label class="block font-bold mb-1">Rejection / Hold तपशील (Details)</label>
+            <textarea id="qual-rej-details" rows="2" placeholder="नेमका दोष किंवा होल्डचे कारण लिहा..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold"></textarea>
           </div>
 
           <button type="submit" class="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-extrabold text-sm shadow transition">
@@ -342,7 +354,7 @@
       </div>
     </section>
 
-    <!-- 5. DATE-WISE TABLE (HEAD APPROVAL/REJECT/EDIT & ADMIN PASSWORD LOCK) -->
+    <!-- 5. DATE-WISE TABLE -->
     <section id="view-shop" class="view-section hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -386,8 +398,8 @@
               <th class="p-3">दिनांक / शिफ्ट</th>
               <th class="p-3">Line / Customer / Plant</th>
               <th class="p-3">Supervisor & Assigned Head</th>
-              <th class="p-3">Cast / Prod / Disp</th>
-              <th class="p-3">Loss (m) / Rej</th>
+              <th class="p-3">Cast (Allotted) / Prod / Disp</th>
+              <th class="p-3">Loss / Mach Rej / Fdy Rej / Hold</th>
               <th class="p-3">Status & Head Reply</th>
               <th class="p-3">Actions</th>
             </tr>
@@ -397,7 +409,7 @@
       </div>
     </section>
 
-    <!-- 6. MASTER LIST (ADMIN ONLY - AUTO CAPACITY + PROD & QUAL HEADS) -->
+    <!-- 6. MASTER LIST (ADMIN ONLY - COMMON CASTING GROUP ADDED) -->
     <section id="view-master" class="view-section hidden space-y-4">
       <div id="master-locked-msg" class="bg-amber-50 border border-amber-300 p-5 rounded-2xl text-center space-y-2">
         <i class="ph-bold ph-lock-key text-3xl text-amber-600"></i>
@@ -407,7 +419,7 @@
 
       <div id="master-content" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-          <h3 class="text-sm font-extrabold text-slate-800">Line Master (Auto Monthly Capacity | 22h/day, 85% Eff., 26 Days)</h3>
+          <h3 class="text-sm font-extrabold text-slate-800">Line Master (Auto Monthly Capacity & Common Casting Group)</h3>
           <form onsubmit="saveMasterLine(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <input type="hidden" id="m-edit-idx" value="-1">
             <div>
@@ -440,8 +452,8 @@
               <input type="number" id="m-rate" min="1" placeholder="उदा. 450" required class="w-full bg-slate-50 border rounded-xl p-2 font-bold">
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-500">Alert Emails (Comma ने)</label>
-              <input type="text" id="m-emails" placeholder="abc@mahabal.com" class="w-full bg-slate-50 border rounded-xl p-2 font-bold">
+              <label class="block text-[10px] font-bold text-purple-800">Common Casting Group *</label>
+              <input type="text" id="m-common-cast" list="dl-commoncast" value="Not Applicable" placeholder="उदा. Cast-Group-1 किंवा Not Applicable" required class="w-full bg-purple-50 border border-purple-300 rounded-xl p-2 font-bold">
             </div>
 
             <!-- Production Team -->
@@ -491,6 +503,11 @@
         <datalist id="dl-lines"></datalist>
         <datalist id="dl-customers"></datalist>
         <datalist id="dl-plants"></datalist>
+        <datalist id="dl-commoncast">
+          <option value="Not Applicable">
+          <option value="Common-Casting-1">
+          <option value="Common-Casting-2">
+        </datalist>
         <datalist id="dl-prodsup"></datalist>
         <datalist id="dl-qualsup"></datalist>
         <datalist id="dl-prodhead"></datalist>
@@ -530,13 +547,20 @@
     </div>
   </div>
 
-  <!-- Head Pending Approvals Modal -->
+  <!-- Head Pending Approvals Modal (WITH QUICK HEAD LOGIN INSIDE) -->
   <div id="modal-notifs" class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 hidden">
     <div class="bg-white w-full max-w-lg rounded-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-2">
         <h3 class="font-extrabold text-sm">प्रलंबित मंजुरी (Immature नोंदी)</h3>
         <button onclick="closeModal('modal-notifs')" class="text-xl font-bold">&times;</button>
       </div>
+
+      <!-- Quick Role Switcher inside Notification Modal so Head immediately sees Approve/Reject/Edit -->
+      <div class="bg-slate-100 p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
+        <span class="font-bold text-slate-600">Head निवडा:</span>
+        <select id="notif-quick-head" onchange="quickHeadLogin()" class="bg-white border border-slate-300 rounded-lg p-1.5 font-extrabold text-emerald-900 flex-1"></select>
+      </div>
+
       <div id="notif-list" class="space-y-2.5 text-xs"></div>
     </div>
   </div>
@@ -564,16 +588,16 @@
     ];
 
     // Master & App State
-    let masterLines = JSON.parse(localStorage.getItem('mm_lines_v4')) || [
+    let masterLines = JSON.parse(localStorage.getItem('mm_lines_v5')) || [
       {
         name: "Bracket Housing", partNo: "P-101", cycleTime: 45, capacity: 38896,
-        customer: "Cummins", plant: "Plant-1 / Bldg-A", rate: 450, emails: "",
+        customer: "Cummins", plant: "Plant-1 / Bldg-A", rate: 450, commonCast: "Not Applicable",
         prodSup: "Ramesh", prodSupPhone: "", prodHead: "Sunil", prodHeadPhone: "",
         qualSup: "Suresh", qualSupPhone: "", qualHead: "Vinayak", qualHeadPhone: ""
       }
     ];
-    let linePlans = JSON.parse(localStorage.getItem('mm_plans_v4')) || {};
-    let entries = JSON.parse(localStorage.getItem('mm_entries_v4')) || [];
+    let linePlans = JSON.parse(localStorage.getItem('mm_plans_v5')) || {};
+    let entries = JSON.parse(localStorage.getItem('mm_entries_v5')) || [];
     let currentUser = { name: "Guest", role: "VIEW", allowedLines: [] };
     let charts = { disp: null, prod: null, rej: null, loss: null };
 
@@ -581,40 +605,51 @@
       document.getElementById('prod-date').valueAsDate = new Date();
       document.getElementById('qual-date').valueAsDate = new Date();
       renderLossInputs();
-      syncFromFirebase();
       refreshDropdowns();
+      checkAutoLoginFromUrl();
+      syncFromFirebase();
       renderAll();
     };
 
+    // Auto-login Head if opened from WhatsApp Notification Link (?head=ProdHead|Sunil)
+    function checkAutoLoginFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const headParam = params.get('head');
+      if (headParam && headParam.includes('|')) {
+        const [role, name] = headParam.split('|');
+        applyUserRole(role, name);
+        openNotifications();
+      }
+    }
+
     function syncFromFirebase() {
-      db.collection('dt_master_v4').doc('config').onSnapshot(doc => {
+      db.collection('dt_master_v5').doc('config').onSnapshot(doc => {
         if (doc.exists) {
           const d = doc.data();
           if (d.lines) masterLines = d.lines;
           if (d.plans) linePlans = d.plans;
-          localStorage.setItem('mm_lines_v4', JSON.stringify(masterLines));
-          localStorage.setItem('mm_plans_v4', JSON.stringify(linePlans));
+          localStorage.setItem('mm_lines_v5', JSON.stringify(masterLines));
+          localStorage.setItem('mm_plans_v5', JSON.stringify(linePlans));
           refreshDropdowns();
           renderAll();
         }
       });
 
-      db.collection('dt_entries_v4').orderBy('id', 'desc').limit(400).onSnapshot(snap => {
+      db.collection('dt_entries_v5').orderBy('id', 'desc').limit(400).onSnapshot(snap => {
         entries = snap.docs.map(d => d.data());
-        localStorage.setItem('mm_entries_v4', JSON.stringify(entries));
+        localStorage.setItem('mm_entries_v5', JSON.stringify(entries));
         renderAll();
       });
     }
 
     function pushMasterToCloud() {
-      localStorage.setItem('mm_lines_v4', JSON.stringify(masterLines));
-      localStorage.setItem('mm_plans_v4', JSON.stringify(linePlans));
-      db.collection('dt_master_v4').doc('config').set({
+      localStorage.setItem('mm_lines_v5', JSON.stringify(masterLines));
+      localStorage.setItem('mm_plans_v5', JSON.stringify(linePlans));
+      db.collection('dt_master_v5').doc('config').set({
         lines: masterLines, plans: linePlans
       }, { merge: true });
     }
 
-    // Auto Calculate Monthly Capacity in Master (22h/day, 85% eff, 26 working days)
     function calcMonthlyCapacityFromCycle(cycleSec) {
       if (!cycleSec || cycleSec <= 0) return 0;
       const dailyCap = Math.floor(((22 * 3600) / cycleSec) * 0.85);
@@ -647,46 +682,55 @@
 
       document.getElementById('prod-line').innerHTML = myLineOpts;
       document.getElementById('qual-line').innerHTML = myLineOpts;
+      showCommonCastingHint();
 
       const customers = [...new Set(masterLines.map(l => l.customer).filter(Boolean))];
       const plants = [...new Set(masterLines.map(l => l.plant).filter(Boolean))];
       const sups = [...new Set([...masterLines.map(l => l.prodSup), ...masterLines.map(l => l.qualSup)].filter(Boolean))];
-      const heads = [...new Set([...masterLines.map(l => l.prodHead), ...masterLines.map(l => l.qualHead)].filter(Boolean))];
+      const prodHeads = [...new Set(masterLines.map(l => l.prodHead).filter(Boolean))];
+      const qualHeads = [...new Set(masterLines.map(l => l.qualHead).filter(Boolean))];
+      const allHeads = [...new Set([...prodHeads, ...qualHeads])];
 
       fillSelect('ceo-f-cust', 'सर्व Customers', customers);
       fillSelect('ceo-f-plant', 'सर्व Plant / Bldg', plants);
       fillSelect('ceo-f-line', 'सर्व Lines', lineNames);
       fillSelect('ceo-f-sup', 'सर्व Supervisors', sups);
-      fillSelect('ceo-f-head', 'सर्व Heads (Prod/Qual)', heads);
+      fillSelect('ceo-f-head', 'सर्व Heads (Prod/Qual)', allHeads);
 
       fillSelect('tbl-f-cust', 'सर्व Customers', customers);
       fillSelect('tbl-f-plant', 'सर्व Plant / Bldg', plants);
       fillSelect('tbl-f-sup', 'सर्व Supervisors', sups);
-      fillSelect('tbl-f-head', 'सर्व Heads', heads);
+      fillSelect('tbl-f-head', 'सर्व Heads', allHeads);
 
       // Login Options
       let userOpts = `<option value="ADMIN|Sachin">Admin (Sachin - Full Access)</option>`;
+      let headQuickOpts = `<option value="">-- तुमचे नाव (Head) निवडा --</option>`;
+
       [...new Set(masterLines.map(l => l.prodSup).filter(Boolean))].forEach(n => {
         userOpts += `<option value="ProdSup|${n}">Prod. Supervisor: ${n}</option>`;
       });
       [...new Set(masterLines.map(l => l.qualSup).filter(Boolean))].forEach(n => {
         userOpts += `<option value="QualSup|${n}">Quality Supervisor: ${n}</option>`;
       });
-      [...new Set(masterLines.map(l => l.prodHead).filter(Boolean))].forEach(n => {
+      prodHeads.forEach(n => {
         userOpts += `<option value="ProdHead|${n}">Production Head: ${n}</option>`;
+        headQuickOpts += `<option value="ProdHead|${n}">Production Head: ${n}</option>`;
       });
-      [...new Set(masterLines.map(l => l.qualHead).filter(Boolean))].forEach(n => {
+      qualHeads.forEach(n => {
         userOpts += `<option value="QualHead|${n}">Quality Head: ${n}</option>`;
+        headQuickOpts += `<option value="QualHead|${n}">Quality Head: ${n}</option>`;
       });
+
       document.getElementById('login-user-select').innerHTML = userOpts;
+      document.getElementById('notif-quick-head').innerHTML = headQuickOpts;
 
       fillDatalist('dl-lines', lineNames);
       fillDatalist('dl-customers', customers);
       fillDatalist('dl-plants', plants);
       fillDatalist('dl-prodsup', masterLines.map(l => l.prodSup));
       fillDatalist('dl-qualsup', masterLines.map(l => l.qualSup));
-      fillDatalist('dl-prodhead', masterLines.map(l => l.prodHead));
-      fillDatalist('dl-qualhead', masterLines.map(l => l.qualHead));
+      fillDatalist('dl-prodhead', prodHeads);
+      fillDatalist('dl-qualhead', qualHeads);
     }
 
     function fillSelect(id, defaultLabel, items) {
@@ -711,13 +755,8 @@
     function openLoginModal() { document.getElementById('modal-login').classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    function performLogin() {
-      const val = document.getElementById('login-user-select').value;
-      const pin = document.getElementById('login-pin').value.trim();
-      const [role, name] = val.split('|');
-
+    function applyUserRole(role, name) {
       if (role === 'ADMIN') {
-        if (pin !== 'ADMIN@2026') { alert('चुकीचा Admin पासवर्ड!'); return; }
         currentUser = { name: "Sachin (Admin)", role: "ADMIN", allowedLines: masterLines.map(l => l.name) };
         document.getElementById('master-locked-msg').classList.add('hidden');
         document.getElementById('master-content').classList.remove('hidden');
@@ -736,14 +775,31 @@
       document.getElementById('current-user-badge').textContent = `लॉगिन: ${currentUser.name} (${currentUser.role})`;
       document.getElementById('prod-line-lock-msg').textContent = `Assigned Lines: ${currentUser.allowedLines.join(', ') || 'कोणतीही नाही'}`;
       document.getElementById('qual-line-lock-msg').textContent = `Assigned Lines: ${currentUser.allowedLines.join(', ') || 'कोणतीही नाही'}`;
-      closeModal('modal-login');
       refreshDropdowns();
       renderAll();
     }
 
-    // ==========================================
-    // PERMISSION CHECKS (STRICT PROD vs QUAL HEAD)
-    // ==========================================
+    function performLogin() {
+      const val = document.getElementById('login-user-select').value;
+      const pin = document.getElementById('login-pin').value.trim();
+      const [role, name] = val.split('|');
+
+      if (role === 'ADMIN' && pin !== 'ADMIN@2026') {
+        alert('चुकीचा Admin पासवर्ड!');
+        return;
+      }
+      applyUserRole(role, name);
+      closeModal('modal-login');
+    }
+
+    function quickHeadLogin() {
+      const val = document.getElementById('notif-quick-head').value;
+      if (!val) return;
+      const [role, name] = val.split('|');
+      applyUserRole(role, name);
+      openNotifications();
+    }
+
     function canUserManageEntry(entry) {
       if (currentUser.role === 'ADMIN') return true;
       const lineObj = masterLines.find(l => l.name === entry.line);
@@ -751,6 +807,41 @@
       if (entry.type === 'PROD' && currentUser.role === 'ProdHead' && lineObj.prodHead === currentUser.name) return true;
       if (entry.type === 'QUAL' && currentUser.role === 'QualHead' && lineObj.qualHead === currentUser.name) return true;
       return false;
+    }
+
+    // ==========================================
+    // COMMON CASTING PRO-RATA DIVISION BY CAPACITY
+    // ==========================================
+    function showCommonCastingHint() {
+      const lineName = document.getElementById('prod-line').value;
+      const lineObj = masterLines.find(l => l.name === lineName);
+      const hintBox = document.getElementById('common-casting-hint');
+      if (!lineObj || !lineObj.commonCast || lineObj.commonCast === 'Not Applicable') {
+        hintBox.classList.add('hidden');
+        return;
+      }
+      const groupLines = masterLines.filter(l => l.commonCast === lineObj.commonCast);
+      if (groupLines.length <= 1) {
+        hintBox.classList.add('hidden');
+        return;
+      }
+      const totalCap = groupLines.reduce((s, l) => s + (l.capacity || 1), 0);
+      const breakdown = groupLines.map(l => `${l.name}: ${Math.round(((l.capacity || 1) / totalCap) * 100)}%`).join(' | ');
+      hintBox.innerHTML = `ℹ️ <b>Common Casting (${lineObj.commonCast}):</b> तुम्ही येथे टाकलेले कास्टिंग या ग्रुपमधील सर्व Lines ना त्यांच्या Capacity प्रमाणे आपोआप विभागले जाईल (${breakdown}).`;
+      hintBox.classList.remove('hidden');
+    }
+
+    // Calculate effective casting received for a specific line (including Pro-rata share from Common Casting Group)
+    function getEffectiveIncomingCasting(lineObj) {
+      const directIncoming = entries.filter(e => e.line === lineObj.name).reduce((s, e) => s + (e.incoming || 0), 0);
+      if (!lineObj.commonCast || lineObj.commonCast === 'Not Applicable') {
+        return directIncoming;
+      }
+      const groupLines = masterLines.filter(l => l.commonCast === lineObj.commonCast);
+      const totalGroupCap = groupLines.reduce((s, l) => s + (l.capacity || 1), 0);
+      const totalGroupIncoming = entries.filter(e => groupLines.some(gl => gl.name === e.line)).reduce((s, e) => s + (e.incoming || 0), 0);
+      const myShareRatio = (lineObj.capacity || 1) / totalGroupCap;
+      return Math.round(totalGroupIncoming * myShareRatio);
     }
 
     // ==========================================
@@ -769,14 +860,13 @@
       const grossProdWithRej = Math.ceil(netReq * (1 + (rejPct / 100)));
       const dailyDispatchTarget = Math.ceil(sched / 26);
       const dailyProdTarget = Math.ceil(grossProdWithRej / (workDays || 1));
-      const dailyCastingReq = dailyProdTarget;
 
       const shortfallQty = Math.max(0, grossProdWithRej - totalPossibleProd);
       const extraDaysNeeded = dailyProdCap > 0 ? (shortfallQty / dailyProdCap).toFixed(1) : 0;
 
       return {
         lineObj, cycleSec, cap, capOverload, dailyProdCap, totalPossibleProd,
-        grossProdWithRej, dailyDispatchTarget, dailyProdTarget, dailyCastingReq,
+        grossProdWithRej, dailyDispatchTarget, dailyProdTarget, dailyCastingReq: dailyProdTarget,
         shortfallQty, extraDaysNeeded
       };
     }
@@ -860,7 +950,7 @@
     }
 
     // ==========================================
-    // SUBMIT ENTRIES + WHATSAPP TO HEAD / REPLY TO SUP
+    // SUBMIT ENTRIES + WHATSAPP AUTO-LOGIN LINK
     // ==========================================
     function showWhatsAppModal(title, text, phone, message) {
       const cleanPhone = (phone || '').replace(/\D/g, '');
@@ -901,7 +991,7 @@
         incoming: parseInt(document.getElementById('prod-incoming').value) || 0,
         prodQty: parseInt(document.getElementById('prod-qty').value) || 0,
         dispQty: parseInt(document.getElementById('prod-dispatch').value) || 0,
-        rejQty: 0, rewQty: 0, rejCat: '-',
+        machRej: 0, fdyRej: 0, holdQty: 0, rewQty: 0, rejCat: '-',
         losses: losses,
         totalLossMin: totalLossMin,
         status: editId ? (oldEntry?.status || 'Approved') : 'Immature',
@@ -915,13 +1005,13 @@
       e.target.reset();
       document.getElementById('prod-date').valueAsDate = new Date();
 
-      const portalUrl = "https://sachinpachore1983-dot.github.io/mahabal-portal/";
+      const approveLink = `https://sachinpachore1983-dot.github.io/mahabal-portal/dispatch-tracker/?head=${encodeURIComponent('ProdHead|' + lineObj.prodHead)}`;
       if (!editId) {
         showWhatsAppModal(
           "Production नोंद सेव्ह (Immature)",
           `Production Head (${lineObj.prodHead}) यांना अप्रूव्हलसाठी WhatsApp पाठवा:`,
           lineObj.prodHeadPhone,
-          `नमस्कार ${lineObj.prodHead},\n*Production Approval Alert*\nLine: *${lineName}* (${lineObj.partNo})\nDate: ${entry.date} (${entry.shift})\nCast In: ${entry.incoming} | Prod: ${entry.prodQty} | Disp: ${entry.dispQty} | Loss: ${totalLossMin}m\nकृपया Approve करा: ${portalUrl}`
+          `नमस्कार ${lineObj.prodHead},\n*Production Approval Alert*\nLine: *${lineName}* (${lineObj.partNo})\nDate: ${entry.date} (${entry.shift})\nCast In: ${entry.incoming} | Prod: ${entry.prodQty} | Disp: ${entry.dispQty} | Loss: ${totalLossMin}m\nApprove/Reject करण्यासाठी क्लिक करा:\n${approveLink}`
         );
       } else {
         showWhatsAppModal(
@@ -954,7 +1044,9 @@
         prodHead: lineObj.prodHead || '',
         qualHead: lineObj.qualHead || '',
         incoming: 0, prodQty: 0, dispQty: 0,
-        rejQty: parseInt(document.getElementById('qual-rej-qty').value) || 0,
+        machRej: parseInt(document.getElementById('qual-mach-rej').value) || 0,
+        fdyRej: parseInt(document.getElementById('qual-fdy-rej').value) || 0,
+        holdQty: parseInt(document.getElementById('qual-hold-qty').value) || 0,
         rewQty: parseInt(document.getElementById('qual-rew-qty').value) || 0,
         rejCat: document.getElementById('qual-rej-cat').value,
         rejDetails: document.getElementById('qual-rej-details').value,
@@ -970,13 +1062,13 @@
       e.target.reset();
       document.getElementById('qual-date').valueAsDate = new Date();
 
-      const portalUrl = "https://sachinpachore1983-dot.github.io/mahabal-portal/";
+      const approveLink = `https://sachinpachore1983-dot.github.io/mahabal-portal/dispatch-tracker/?head=${encodeURIComponent('QualHead|' + lineObj.qualHead)}`;
       if (!editId) {
         showWhatsAppModal(
           "Quality नोंद सेव्ह (Immature)",
           `Quality Head (${lineObj.qualHead}) यांना अप्रूव्हलसाठी WhatsApp पाठवा:`,
           lineObj.qualHeadPhone,
-          `नमस्कार ${lineObj.qualHead},\n*Quality Approval Alert*\nLine: *${lineName}* (${lineObj.partNo})\nDate: ${entry.date} (${entry.shift})\nRejection: ${entry.rejQty} | Rework: ${entry.rewQty} (${entry.rejCat})\nकृपया Approve करा: ${portalUrl}`
+          `नमस्कार ${lineObj.qualHead},\n*Quality Approval Alert*\nLine: *${lineName}* (${lineObj.partNo})\nDate: ${entry.date} (${entry.shift})\nMach Rej: ${entry.machRej} | Foundry Rej: ${entry.fdyRej} | Hold: ${entry.holdQty} | Rework: ${entry.rewQty}\nApprove/Reject करण्यासाठी क्लिक करा:\n${approveLink}`
         );
       } else {
         showWhatsAppModal(
@@ -992,13 +1084,13 @@
       const idx = entries.findIndex(x => x.id === entry.id);
       if (idx > -1) entries[idx] = entry;
       else entries.unshift(entry);
-      localStorage.setItem('mm_entries_v4', JSON.stringify(entries));
-      db.collection('dt_entries_v4').doc(String(entry.id)).set(entry);
+      localStorage.setItem('mm_entries_v5', JSON.stringify(entries));
+      db.collection('dt_entries_v5').doc(String(entry.id)).set(entry);
       renderAll();
     }
 
     // ==========================================
-    // HEAD APPROVE / REJECT / EDIT + REPLY TO SUPERVISOR
+    // HEAD APPROVE / REJECT / EDIT + REPLY
     // ==========================================
     function handleHeadDecision(id, decision) {
       const idx = entries.findIndex(e => e.id === id);
@@ -1013,21 +1105,20 @@
       }
 
       const remark = prompt(decision === 'Approved'
-        ? 'Approval शेरा (ऐच्छिक - रिकामा सोडल्यास OK राहील):'
+        ? 'Approval शेरा (ऐच्छिक):'
         : 'डेटा Reject करण्याचे नेमके कारण लिहा (Supervisor ला दिसेल):', decision === 'Approved' ? 'Approved OK' : '');
 
-      if (remark === null) return; // Cancelled
+      if (remark === null) return;
 
       entries[idx].status = decision;
       entries[idx].headRemark = `${decision} by ${currentUser.name}: ${remark}`;
-      localStorage.setItem('mm_entries_v4', JSON.stringify(entries));
-      db.collection('dt_entries_v4').doc(String(id)).update({
+      localStorage.setItem('mm_entries_v5', JSON.stringify(entries));
+      db.collection('dt_entries_v5').doc(String(id)).update({
         status: decision,
         headRemark: entries[idx].headRemark
       });
       renderAll();
 
-      // Send Reply to respective Supervisor on WhatsApp
       const lineObj = masterLines.find(l => l.name === entry.line) || {};
       const supName = entry.type === 'PROD' ? lineObj.prodSup : lineObj.qualSup;
       const supPhone = entry.type === 'PROD' ? lineObj.prodSupPhone : lineObj.qualSupPhone;
@@ -1044,7 +1135,6 @@
       const e = entries.find(x => x.id === id);
       if (!e) return;
 
-      // Admin password prompt for Date-wise Table edit
       if (currentUser.role === 'ADMIN') {
         const pwd = prompt('Admin Edit साठी पासवर्ड टाका (ADMIN@2026):');
         if (pwd !== 'ADMIN@2026') { alert('चुकीचा पासवर्ड!'); return; }
@@ -1073,29 +1163,28 @@
         document.getElementById('qual-date').value = e.date;
         document.getElementById('qual-shift').value = e.shift;
         document.getElementById('qual-line').value = e.line;
-        document.getElementById('qual-rej-qty').value = e.rejQty;
-        document.getElementById('qual-rew-qty').value = e.rewQty;
+        document.getElementById('qual-mach-rej').value = e.machRej || 0;
+        document.getElementById('qual-fdy-rej').value = e.fdyRej || 0;
+        document.getElementById('qual-hold-qty').value = e.holdQty || 0;
+        document.getElementById('qual-rew-qty').value = e.rewQty || 0;
         document.getElementById('qual-rej-cat').value = e.rejCat;
         document.getElementById('qual-rej-details').value = e.rejDetails || '';
       }
     }
 
     function adminDeleteEntry(id) {
-      if (currentUser.role !== 'ADMIN') {
-        alert('फक्त Admin डेटा Delete करू शकतात!');
-        return;
-      }
+      if (currentUser.role !== 'ADMIN') return;
       const pwd = prompt('डेटा कायमचा Delete करण्यासाठी Admin पासवर्ड टाका:');
-      if (pwd !== 'ADMIN@2026') { alert('चुकीचा पासवर्ड! डेटा सुरक्षित आहे.'); return; }
+      if (pwd !== 'ADMIN@2026') { alert('चुकीचा पासवर्ड!'); return; }
 
       entries = entries.filter(x => x.id !== id);
-      localStorage.setItem('mm_entries_v4', JSON.stringify(entries));
-      db.collection('dt_entries_v4').doc(String(id)).delete();
+      localStorage.setItem('mm_entries_v5', JSON.stringify(entries));
+      db.collection('dt_entries_v5').doc(String(id)).delete();
       renderAll();
     }
 
     // ==========================================
-    // MASTER CRUD (ADMIN ONLY)
+    // MASTER CRUD
     // ==========================================
     function saveMasterLine(e) {
       e.preventDefault();
@@ -1111,7 +1200,7 @@
         customer: document.getElementById('m-customer').value.trim(),
         plant: document.getElementById('m-plant').value.trim(),
         rate: parseInt(document.getElementById('m-rate').value),
-        emails: document.getElementById('m-emails').value.trim(),
+        commonCast: document.getElementById('m-common-cast').value.trim() || 'Not Applicable',
         prodSup: document.getElementById('m-prod-sup').value.trim(),
         prodSupPhone: document.getElementById('m-prod-sup-phone').value.trim(),
         prodHead: document.getElementById('m-prod-head').value.trim(),
@@ -1128,6 +1217,7 @@
       document.getElementById('m-edit-idx').value = '-1';
       document.getElementById('m-save-btn').textContent = '+ Master मध्ये सेव्ह करा';
       e.target.reset();
+      document.getElementById('m-common-cast').value = 'Not Applicable';
       pushMasterToCloud();
       refreshDropdowns();
       renderAll();
@@ -1143,7 +1233,7 @@
       document.getElementById('m-customer').value = l.customer;
       document.getElementById('m-plant').value = l.plant;
       document.getElementById('m-rate').value = l.rate;
-      document.getElementById('m-emails').value = l.emails || '';
+      document.getElementById('m-common-cast').value = l.commonCast || 'Not Applicable';
       document.getElementById('m-prod-sup').value = l.prodSup || '';
       document.getElementById('m-prod-sup-phone').value = l.prodSupPhone || '';
       document.getElementById('m-prod-head').value = l.prodHead || '';
@@ -1167,7 +1257,7 @@
     }
 
     // ==========================================
-    // DASHBOARD & DAY-WISE TREND CHARTS
+    // DASHBOARD & DAY-WISE CHARTS
     // ==========================================
     function resetCeoFilters() {
       ['ceo-f-cust', 'ceo-f-plant', 'ceo-f-line', 'ceo-f-sup', 'ceo-f-head'].forEach(id => document.getElementById(id).value = 'ALL');
@@ -1194,22 +1284,24 @@
       const plan = linePlans[l.name];
       const lineEntries = entries.filter(e => e.line === l.name);
 
-      const addedCasting = lineEntries.reduce((s, e) => s + (e.incoming || 0), 0);
+      const allottedCasting = getEffectiveIncomingCasting(l);
       const totalProd = lineEntries.reduce((s, e) => s + (e.prodQty || 0), 0);
       const totalDisp = lineEntries.reduce((s, e) => s + (e.dispQty || 0), 0);
-      const totalRej = lineEntries.reduce((s, e) => s + (e.rejQty || 0), 0);
+      const totalMachRej = lineEntries.reduce((s, e) => s + (e.machRej || 0), 0);
+      const totalFdyRej = lineEntries.reduce((s, e) => s + (e.fdyRej || 0), 0);
+      const totalHold = lineEntries.reduce((s, e) => s + (e.holdQty || 0), 0);
 
       const initCasting = plan ? (plan.casting || 0) : 0;
       const initFG = plan ? (plan.fg || 0) : 0;
       const sched = plan ? (plan.sched || 0) : 0;
 
-      const currentCastingBal = (initCasting + addedCasting) - totalProd;
-      const currentFGBal = (initFG + totalProd - totalRej) - totalDisp;
+      const currentCastingBal = (initCasting + allottedCasting) - totalProd;
+      const currentFGBal = (initFG + totalProd - totalMachRej - totalFdyRej - totalHold) - totalDisp;
       const math = plan ? calculatePlanMetrics(l.name, sched, plan.days, initFG, plan.wip, initCasting, plan.rejPct) : null;
 
       return {
-        plan, sched, totalProd, totalDisp, totalRej,
-        currentCastingBal, currentFGBal, math,
+        plan, sched, totalProd, totalDisp, totalMachRej, totalFdyRej, totalHold,
+        allottedCasting, currentCastingBal, currentFGBal, math,
         castingShort: math ? currentCastingBal < (math.dailyCastingReq * 2) : false
       };
     }
@@ -1224,25 +1316,30 @@
       const filteredLineNames = filteredLines.map(l => l.name);
       const filteredEntries = entries.filter(e => filteredLineNames.includes(e.line));
 
-      let totalSched = 0, totalDisp = 0, totalRej = 0, rejRs = 0, prodLossRs = 0;
+      let totalSched = 0, totalDisp = 0, totalMachRej = 0, totalFdyRej = 0, totalHold = 0, rejRs = 0, prodLossRs = 0;
       let lineCardsHtml = '';
 
       filteredLines.forEach(l => {
         const st = getLineStatus(l);
         totalSched += st.sched;
         totalDisp += st.totalDisp;
-        totalRej += st.totalRej;
-        rejRs += st.totalRej * l.rate;
+        totalMachRej += st.totalMachRej;
+        totalFdyRej += st.totalFdyRej;
+        totalHold += st.totalHold;
+        rejRs += (st.totalMachRej + st.totalFdyRej) * l.rate;
 
         const lineLossMin = entries.filter(e => e.line === l.name).reduce((s, e) => s + (e.totalLossMin || 0), 0);
         const pcsPerMin = ((22 * 3600) / (l.cycleTime || 60) * 0.85) / (22 * 60);
         prodLossRs += Math.round(lineLossMin * pcsPerMin * l.rate);
 
+        const commonTag = (l.commonCast && l.commonCast !== 'Not Applicable')
+          ? `<span class="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold">${l.commonCast}</span>` : '';
+
         lineCardsHtml += `
           <div class="p-3 rounded-xl border ${st.castingShort ? 'bg-rose-50 border-rose-300' : 'bg-slate-50 border-slate-200'} space-y-1">
             <div class="flex justify-between items-start">
               <div>
-                <span class="font-extrabold text-slate-800">${l.name} (${l.partNo})</span>
+                <span class="font-extrabold text-slate-800">${l.name} (${l.partNo})</span> ${commonTag}
                 <p class="text-[10px] text-slate-500">${l.customer} | ${l.plant}</p>
                 <p class="text-[10px] text-slate-600">Prod Head: <b>${l.prodHead}</b> | Qual Head: <b>${l.qualHead}</b></p>
               </div>
@@ -1262,7 +1359,7 @@
       document.getElementById('kpi-dispatch-qty').textContent = `${totalDisp} / ${totalSched} नग`;
       document.getElementById('kpi-rej-loss-rs').textContent = `₹ ${rejRs.toLocaleString()}`;
       document.getElementById('kpi-total-loss-rs').textContent = `₹ ${(rejRs + prodLossRs).toLocaleString()}`;
-      document.getElementById('kpi-rej-qty').textContent = `${totalRej} नग रिजेक्ट`;
+      document.getElementById('kpi-rej-qty').textContent = `Mach: ${totalMachRej} | Fdy: ${totalFdyRej} | Hold: ${totalHold}`;
       document.getElementById('kpi-immature-count').textContent = filteredEntries.filter(e => e.status === 'Immature').length;
 
       document.getElementById('active-plans-list').innerHTML = masterLines.map(l => {
@@ -1271,7 +1368,7 @@
         return `
           <div class="p-3 bg-slate-50 border rounded-xl">
             <p class="font-extrabold">${l.name} (${l.partNo}) | Schedule: ${st.sched} (Cap: ${l.capacity} | CT: ${l.cycleTime}s)</p>
-            <p class="text-[11px] text-slate-600">Prod Plan: <b>${st.math.dailyProdTarget}/day</b> | Dispatch Plan: <b>${st.math.dailyDispatchTarget}/day</b> | Cast Bal: <b>${st.currentCastingBal}</b></p>
+            <p class="text-[11px] text-slate-600">Prod Plan: <b>${st.math.dailyProdTarget}/day</b> | Dispatch Plan: <b>${st.math.dailyDispatchTarget}/day</b> | Cast Bal (Allotted): <b>${st.currentCastingBal}</b></p>
           </div>
         `;
       }).join('') || '<p class="text-slate-500">अजून कोणताही मासिक प्लॅन सेव्ह केलेला नाही.</p>';
@@ -1282,10 +1379,8 @@
     }
 
     function renderDayWiseCharts(filteredLines, filteredEntries) {
-      // Unique sorted dates
       const dates = [...new Set(filteredEntries.map(e => e.date))].sort();
 
-      // Combined Daily Targets for selected lines
       let dailyDispPlan = 0, dailyProdPlan = 0;
       filteredLines.forEach(l => {
         const st = getLineStatus(l);
@@ -1297,12 +1392,13 @@
 
       const dispActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.dispQty || 0), 0));
       const prodActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.prodQty || 0), 0));
-      const rejActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.rejQty || 0), 0));
+      const machRejActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.machRej || 0), 0));
+      const fdyRejActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.fdyRej || 0), 0));
       const lossActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.totalLossMin || 0), 0));
 
       drawTrendChart('disp', 'chart-day-dispatch', dates, 'Dispatch Plan', dates.map(() => dailyDispPlan), 'Actual Dispatch', dispActual, '#059669');
       drawTrendChart('prod', 'chart-day-prod', dates, 'Prod. Plan', dates.map(() => dailyProdPlan), 'Actual Prod.', prodActual, '#2563eb');
-      drawSingleChart('rej', 'chart-day-rej', dates, 'Rejection Qty', rejActual, '#d97706');
+      drawBarCompareChart('rej', 'chart-day-rej', dates, 'Machining Rej', machRejActual, '#e11d48', 'Foundry Rej', fdyRejActual, '#d97706');
       drawSingleChart('loss', 'chart-day-loss', dates, 'Loss (Minutes)', lossActual, '#e11d48');
     }
 
@@ -1317,6 +1413,23 @@
           datasets: [
             { label: planLabel, data: planData, borderColor: '#94a3b8', borderDash: [5, 5], tension: 0.2, fill: false },
             { label: actLabel, data: actData, borderColor: color, backgroundColor: color, tension: 0.3, fill: false }
+          ]
+        },
+        options: { responsive: true, plugins: { legend: { labels: { font: { size: 10 } } } } }
+      });
+    }
+
+    function drawBarCompareChart(key, canvasId, labels, l1, d1, c1, l2, d2, c2) {
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+      if (charts[key]) charts[key].destroy();
+      charts[key] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: l1, data: d1, backgroundColor: c1 },
+            { label: l2, data: d2, backgroundColor: c2 }
           ]
         },
         options: { responsive: true, plugins: { legend: { labels: { font: { size: 10 } } } } }
@@ -1371,7 +1484,7 @@
             <td class="p-3 font-bold">${e.line} (${e.partNo || ''})<br><span class="text-[10px] text-slate-500">${e.customer || ''} | ${e.plant || ''}</span></td>
             <td class="p-3 text-[11px]">Sup: <b>${e.submittedBy}</b><br>Head: <b>${targetHead}</b></td>
             <td class="p-3">Cast: <b>${e.incoming}</b> | Prod: <b>${e.prodQty}</b> | Disp: <b class="text-emerald-700">${e.dispQty}</b></td>
-            <td class="p-3">Loss: <b>${e.totalLossMin || 0}m</b> | Rej: <b class="text-rose-600">${e.rejQty}</b></td>
+            <td class="p-3 text-[11px]">Loss: <b>${e.totalLossMin || 0}m</b> | Mach: <b class="text-rose-600">${e.machRej || 0}</b> | Fdy: <b class="text-orange-600">${e.fdyRej || 0}</b> | Hold: <b class="text-purple-700">${e.holdQty || 0}</b></td>
             <td class="p-3">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${statusColor}">${e.status}</span>
               ${e.headRemark ? `<p class="text-[10px] text-slate-500 mt-1">${e.headRemark}</p>` : ''}
@@ -1396,9 +1509,8 @@
         <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap justify-between items-center gap-2 text-xs">
           <div>
             <p class="font-extrabold text-slate-800">${l.name} (${l.partNo}) | CT: <span class="text-blue-700">${l.cycleTime}s</span> | Auto Cap: <span class="text-emerald-700">${l.capacity}</span></p>
-            <p class="text-[11px] text-slate-600">Customer: <b>${l.customer}</b> | Plant: <b>${l.plant}</b> | Rate: ₹${l.rate}</p>
-            <p class="text-[11px] text-emerald-800">Prod Sup: <b>${l.prodSup}</b> → Prod Head: <b>${l.prodHead}</b></p>
-            <p class="text-[11px] text-blue-800">Qual Sup: <b>${l.qualSup}</b> → Qual Head: <b>${l.qualHead}</b></p>
+            <p class="text-[11px] text-slate-600">Customer: <b>${l.customer}</b> | Plant: <b>${l.plant}</b> | Common Casting: <b class="text-purple-800">${l.commonCast || 'Not Applicable'}</b></p>
+            <p class="text-[11px] text-emerald-800">Prod Sup: <b>${l.prodSup}</b> → Prod Head: <b>${l.prodHead}</b> | Qual Sup: <b>${l.qualSup}</b> → Qual Head: <b>${l.qualHead}</b></p>
           </div>
           <div class="flex space-x-1.5">
             <button onclick="editMasterLine(${i})" class="px-3 py-1.5 bg-amber-500 text-slate-900 rounded-lg font-bold">Edit</button>
@@ -1415,21 +1527,23 @@
         : pending.map(e => {
           const canManage = canUserManageEntry(e);
           const headName = e.type === 'PROD' ? e.prodHead : e.qualHead;
+          const summary = e.type === 'PROD'
+            ? `Cast: ${e.incoming} | Prod: ${e.prodQty} | Disp: ${e.dispQty} | Loss: ${e.totalLossMin}m`
+            : `Mach Rej: ${e.machRej || 0} | Fdy Rej: ${e.fdyRej || 0} | Hold: ${e.holdQty || 0} | Rew: ${e.rewQty || 0}`;
+
           return `
             <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-2">
-              <div class="flex justify-between items-start">
-                <div>
-                  <p class="font-extrabold">${e.line} (${e.date} - ${e.shift}) [${e.type}]</p>
-                  <p class="text-[11px] text-slate-600">Assigned Head: <b>${headName}</b> | Cast: ${e.incoming} | Prod: ${e.prodQty} | Rej: ${e.rejQty}</p>
-                </div>
+              <div>
+                <p class="font-extrabold">${e.line} (${e.date} - ${e.shift}) [${e.type}]</p>
+                <p class="text-[11px] text-slate-600">Assigned Head: <b>${headName}</b> | ${summary}</p>
               </div>
               ${canManage ? `
                 <div class="flex gap-1.5">
-                  <button onclick="handleHeadDecision(${e.id}, 'Approved'); openNotifications();" class="px-2.5 py-1 bg-emerald-700 text-white rounded-lg font-bold">Approve</button>
-                  <button onclick="handleHeadDecision(${e.id}, 'Rejected'); openNotifications();" class="px-2.5 py-1 bg-rose-600 text-white rounded-lg font-bold">Reject</button>
-                  <button onclick="closeModal('modal-notifs'); editEntryWithPermission(${e.id});" class="px-2.5 py-1 bg-amber-500 text-slate-900 rounded-lg font-bold">Edit</button>
+                  <button onclick="handleHeadDecision(${e.id}, 'Approved'); openNotifications();" class="px-3 py-1.5 bg-emerald-700 text-white rounded-lg font-bold">Approve</button>
+                  <button onclick="handleHeadDecision(${e.id}, 'Rejected'); openNotifications();" class="px-3 py-1.5 bg-rose-600 text-white rounded-lg font-bold">Reject</button>
+                  <button onclick="closeModal('modal-notifs'); editEntryWithPermission(${e.id});" class="px-3 py-1.5 bg-amber-500 text-slate-900 rounded-lg font-bold">Edit</button>
                 </div>
-              ` : `<p class="text-[10px] text-rose-600 font-bold">फक्त ${headName} यांना अधिकार आहे.</p>`}
+              ` : `<p class="text-[10px] text-rose-600 font-bold">वरच्या ड्रॉप-डाऊनमधून "${headName}" निवडल्यावर Approve/Reject बटणे येतील.</p>`}
             </div>
           `;
         }).join('');
