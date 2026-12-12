@@ -125,7 +125,7 @@
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <p class="text-[11px] font-bold text-slate-500">Immature (Approval बाकी)</p>
           <p id="kpi-immature-count" class="text-xl font-extrabold text-blue-600 mt-1">0</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Head मंजुरी बाकी</p>
+          <p id="kpi-immature-sub" class="text-[11px] text-slate-500 mt-0.5">Head मंजुरी बाकी</p>
         </div>
       </div>
 
@@ -246,7 +246,7 @@
             </div>
           </div>
 
-          <div id="common-casting-hint" class="hidden p-2.5 bg-blue-50 border border-blue-200 text-blue-900 rounded-xl text-[11px] font-bold"></div>
+          <div id="common-casting-hint" class="hidden p-2.5 bg-purple-50 border border-purple-200 text-purple-950 rounded-xl text-[11px] font-bold"></div>
 
           <div class="grid grid-cols-3 gap-2">
             <div>
@@ -275,7 +275,7 @@
       </div>
     </section>
 
-    <!-- 4. QUALITY SUPERVISOR ENTRY (MACHINING, FOUNDRY REJECTION & HOLD) -->
+    <!-- 4. QUALITY SUPERVISOR ENTRY -->
     <section id="view-qual_entry" class="view-section hidden space-y-4">
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
         <div class="flex justify-between items-center mb-2">
@@ -307,7 +307,6 @@
             </div>
           </div>
 
-          <!-- Machining Rejection, Foundry Rejection, Hold & Rework -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div>
               <label class="block font-bold mb-1 text-rose-700">Machining Rejection</label>
@@ -354,12 +353,12 @@
       </div>
     </section>
 
-    <!-- 5. DATE-WISE TABLE -->
+    <!-- 5. DATE-WISE TABLE (GROUPED BY COMMON CASTING ONE BELOW ANOTHER) -->
     <section id="view-shop" class="view-section hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Date-wise Production & Quality नोंदी</h2>
-          <p class="text-[11px] text-slate-500">Prod. डेटा फक्त Prod Head व Quality डेटा फक्त Qual Head Approve/Reject/Edit करू शकतात. Admin साठी पासवर्ड आवश्यक.</p>
+          <p class="text-[11px] text-slate-500">एकाच तारखेतील Common Casting असलेले पार्ट्स एकाखाली एक दाखवले आहेत.</p>
         </div>
         <button onclick="exportToExcel()" class="px-3 py-1.5 bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center space-x-1">
           <i class="ph-bold ph-file-xls"></i>
@@ -396,9 +395,9 @@
           <thead class="bg-slate-100 text-slate-600 font-extrabold">
             <tr>
               <th class="p-3">दिनांक / शिफ्ट</th>
-              <th class="p-3">Line / Customer / Plant</th>
-              <th class="p-3">Supervisor & Assigned Head</th>
-              <th class="p-3">Cast (Allotted) / Prod / Disp</th>
+              <th class="p-3">Line / Common Casting Group</th>
+              <th class="p-3">Supervisor & Head</th>
+              <th class="p-3">Cast / Prod / Disp</th>
               <th class="p-3">Loss / Mach Rej / Fdy Rej / Hold</th>
               <th class="p-3">Status & Head Reply</th>
               <th class="p-3">Actions</th>
@@ -409,7 +408,7 @@
       </div>
     </section>
 
-    <!-- 6. MASTER LIST (ADMIN ONLY - COMMON CASTING GROUP ADDED) -->
+    <!-- 6. MASTER LIST (ADMIN ONLY - APPLICABLE / NOT APPLICABLE COMMON CASTING) -->
     <section id="view-master" class="view-section hidden space-y-4">
       <div id="master-locked-msg" class="bg-amber-50 border border-amber-300 p-5 rounded-2xl text-center space-y-2">
         <i class="ph-bold ph-lock-key text-3xl text-amber-600"></i>
@@ -419,12 +418,12 @@
 
       <div id="master-content" class="hidden space-y-4">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-          <h3 class="text-sm font-extrabold text-slate-800">Line Master (Auto Monthly Capacity & Common Casting Group)</h3>
+          <h3 class="text-sm font-extrabold text-slate-800">Line Master (Auto Monthly Capacity & Common Casting Setup)</h3>
           <form onsubmit="saveMasterLine(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
             <input type="hidden" id="m-edit-idx" value="-1">
             <div>
               <label class="block text-[10px] font-bold text-slate-500">Line / Part नाव *</label>
-              <input type="text" id="m-line-name" list="dl-lines" placeholder="उदा. Bracket Housing" required class="w-full bg-slate-50 border rounded-xl p-2 font-bold">
+              <input type="text" id="m-line-name" oninput="syncCommonCastingDefault()" list="dl-lines" placeholder="उदा. Bracket Housing" required class="w-full bg-slate-50 border rounded-xl p-2 font-bold">
             </div>
             <div>
               <label class="block text-[10px] font-bold text-slate-500">Part Number *</label>
@@ -451,9 +450,22 @@
               <label class="block text-[10px] font-bold text-slate-500">Part Rate (₹) *</label>
               <input type="number" id="m-rate" min="1" placeholder="उदा. 450" required class="w-full bg-slate-50 border rounded-xl p-2 font-bold">
             </div>
+
+            <!-- Common Casting Applicable / Not Applicable Selector -->
             <div>
-              <label class="block text-[10px] font-bold text-purple-800">Common Casting Group *</label>
-              <input type="text" id="m-common-cast" list="dl-commoncast" value="Not Applicable" placeholder="उदा. Cast-Group-1 किंवा Not Applicable" required class="w-full bg-purple-50 border border-purple-300 rounded-xl p-2 font-bold">
+              <label class="block text-[10px] font-bold text-purple-800">Common Casting *</label>
+              <select id="m-common-select" onchange="toggleCommonCastingInput()" class="w-full bg-purple-50 border border-purple-300 rounded-xl p-2 font-bold text-purple-950">
+                <option value="Not Applicable">Not Applicable</option>
+                <option value="Applicable">Applicable (कॉमन कास्टिंग आहे)</option>
+              </select>
+            </div>
+
+            <!-- Auto-populated Common Casting Name Box (Shown when Applicable is chosen) -->
+            <div id="m-common-name-wrapper" class="hidden col-span-2 sm:col-span-4 bg-purple-50 border border-purple-300 p-2.5 rounded-xl">
+              <label class="block text-[11px] font-extrabold text-purple-900 mb-1">
+                Common Casting ग्रुपचे नाव (नवीन पार्टसाठी आधी सेव्ह केलेले नाव या यादीतून निवडा):
+              </label>
+              <input type="text" id="m-common-cast" list="dl-commoncast" placeholder="Common Casting - Part Name" class="w-full bg-white border border-purple-400 rounded-xl p-2 font-extrabold text-purple-950">
             </div>
 
             <!-- Production Team -->
@@ -503,11 +515,7 @@
         <datalist id="dl-lines"></datalist>
         <datalist id="dl-customers"></datalist>
         <datalist id="dl-plants"></datalist>
-        <datalist id="dl-commoncast">
-          <option value="Not Applicable">
-          <option value="Common-Casting-1">
-          <option value="Common-Casting-2">
-        </datalist>
+        <datalist id="dl-commoncast"></datalist>
         <datalist id="dl-prodsup"></datalist>
         <datalist id="dl-qualsup"></datalist>
         <datalist id="dl-prodhead"></datalist>
@@ -547,7 +555,7 @@
     </div>
   </div>
 
-  <!-- Head Pending Approvals Modal (WITH QUICK HEAD LOGIN INSIDE) -->
+  <!-- Head Pending Approvals Modal -->
   <div id="modal-notifs" class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 hidden">
     <div class="bg-white w-full max-w-lg rounded-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b pb-2">
@@ -555,7 +563,6 @@
         <button onclick="closeModal('modal-notifs')" class="text-xl font-bold">&times;</button>
       </div>
 
-      <!-- Quick Role Switcher inside Notification Modal so Head immediately sees Approve/Reject/Edit -->
       <div class="bg-slate-100 p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
         <span class="font-bold text-slate-600">Head निवडा:</span>
         <select id="notif-quick-head" onchange="quickHeadLogin()" class="bg-white border border-slate-300 rounded-lg p-1.5 font-extrabold text-emerald-900 flex-1"></select>
@@ -588,7 +595,7 @@
     ];
 
     // Master & App State
-    let masterLines = JSON.parse(localStorage.getItem('mm_lines_v5')) || [
+    let masterLines = JSON.parse(localStorage.getItem('mm_lines_v6')) || [
       {
         name: "Bracket Housing", partNo: "P-101", cycleTime: 45, capacity: 38896,
         customer: "Cummins", plant: "Plant-1 / Bldg-A", rate: 450, commonCast: "Not Applicable",
@@ -596,8 +603,8 @@
         qualSup: "Suresh", qualSupPhone: "", qualHead: "Vinayak", qualHeadPhone: ""
       }
     ];
-    let linePlans = JSON.parse(localStorage.getItem('mm_plans_v5')) || {};
-    let entries = JSON.parse(localStorage.getItem('mm_entries_v5')) || [];
+    let linePlans = JSON.parse(localStorage.getItem('mm_plans_v6')) || {};
+    let entries = JSON.parse(localStorage.getItem('mm_entries_v6')) || [];
     let currentUser = { name: "Guest", role: "VIEW", allowedLines: [] };
     let charts = { disp: null, prod: null, rej: null, loss: null };
 
@@ -611,7 +618,6 @@
       renderAll();
     };
 
-    // Auto-login Head if opened from WhatsApp Notification Link (?head=ProdHead|Sunil)
     function checkAutoLoginFromUrl() {
       const params = new URLSearchParams(window.location.search);
       const headParam = params.get('head');
@@ -623,31 +629,62 @@
     }
 
     function syncFromFirebase() {
-      db.collection('dt_master_v5').doc('config').onSnapshot(doc => {
+      db.collection('dt_master_v6').doc('config').onSnapshot(doc => {
         if (doc.exists) {
           const d = doc.data();
           if (d.lines) masterLines = d.lines;
           if (d.plans) linePlans = d.plans;
-          localStorage.setItem('mm_lines_v5', JSON.stringify(masterLines));
-          localStorage.setItem('mm_plans_v5', JSON.stringify(linePlans));
+          localStorage.setItem('mm_lines_v6', JSON.stringify(masterLines));
+          localStorage.setItem('mm_plans_v6', JSON.stringify(linePlans));
           refreshDropdowns();
           renderAll();
         }
       });
 
-      db.collection('dt_entries_v5').orderBy('id', 'desc').limit(400).onSnapshot(snap => {
+      db.collection('dt_entries_v6').orderBy('id', 'desc').limit(400).onSnapshot(snap => {
         entries = snap.docs.map(d => d.data());
-        localStorage.setItem('mm_entries_v5', JSON.stringify(entries));
+        localStorage.setItem('mm_entries_v6', JSON.stringify(entries));
         renderAll();
       });
     }
 
     function pushMasterToCloud() {
-      localStorage.setItem('mm_lines_v5', JSON.stringify(masterLines));
-      localStorage.setItem('mm_plans_v5', JSON.stringify(linePlans));
-      db.collection('dt_master_v5').doc('config').set({
+      localStorage.setItem('mm_lines_v6', JSON.stringify(masterLines));
+      localStorage.setItem('mm_plans_v6', JSON.stringify(linePlans));
+      db.collection('dt_master_v6').doc('config').set({
         lines: masterLines, plans: linePlans
       }, { merge: true });
+    }
+
+    // ==========================================
+    // COMMON CASTING APPLICABLE / NOT APPLICABLE UI LOGIC
+    // ==========================================
+    function toggleCommonCastingInput() {
+      const sel = document.getElementById('m-common-select').value;
+      const wrapper = document.getElementById('m-common-name-wrapper');
+      const input = document.getElementById('m-common-cast');
+      const partName = document.getElementById('m-line-name').value.trim();
+
+      if (sel === 'Applicable') {
+        wrapper.classList.remove('hidden');
+        if (!input.value || input.value === 'Not Applicable') {
+          input.value = partName ? `Common Casting - ${partName}` : 'Common Casting - ';
+        }
+        input.required = true;
+      } else {
+        wrapper.classList.add('hidden');
+        input.value = 'Not Applicable';
+        input.required = false;
+      }
+    }
+
+    function syncCommonCastingDefault() {
+      const sel = document.getElementById('m-common-select').value;
+      const input = document.getElementById('m-common-cast');
+      const partName = document.getElementById('m-line-name').value.trim();
+      if (sel === 'Applicable' && (input.value.startsWith('Common Casting -') || !input.value)) {
+        input.value = `Common Casting - ${partName}`;
+      }
     }
 
     function calcMonthlyCapacityFromCycle(cycleSec) {
@@ -691,6 +728,9 @@
       const qualHeads = [...new Set(masterLines.map(l => l.qualHead).filter(Boolean))];
       const allHeads = [...new Set([...prodHeads, ...qualHeads])];
 
+      // Saved Common Casting groups for quick selection on next part
+      const savedCommonGroups = [...new Set(masterLines.map(l => l.commonCast).filter(c => c && c !== 'Not Applicable'))];
+
       fillSelect('ceo-f-cust', 'सर्व Customers', customers);
       fillSelect('ceo-f-plant', 'सर्व Plant / Bldg', plants);
       fillSelect('ceo-f-line', 'सर्व Lines', lineNames);
@@ -702,7 +742,6 @@
       fillSelect('tbl-f-sup', 'सर्व Supervisors', sups);
       fillSelect('tbl-f-head', 'सर्व Heads', allHeads);
 
-      // Login Options
       let userOpts = `<option value="ADMIN|Sachin">Admin (Sachin - Full Access)</option>`;
       let headQuickOpts = `<option value="">-- तुमचे नाव (Head) निवडा --</option>`;
 
@@ -727,6 +766,7 @@
       fillDatalist('dl-lines', lineNames);
       fillDatalist('dl-customers', customers);
       fillDatalist('dl-plants', plants);
+      fillDatalist('dl-commoncast', savedCommonGroups);
       fillDatalist('dl-prodsup', masterLines.map(l => l.prodSup));
       fillDatalist('dl-qualsup', masterLines.map(l => l.qualSup));
       fillDatalist('dl-prodhead', prodHeads);
@@ -827,11 +867,10 @@
       }
       const totalCap = groupLines.reduce((s, l) => s + (l.capacity || 1), 0);
       const breakdown = groupLines.map(l => `${l.name}: ${Math.round(((l.capacity || 1) / totalCap) * 100)}%`).join(' | ');
-      hintBox.innerHTML = `ℹ️ <b>Common Casting (${lineObj.commonCast}):</b> तुम्ही येथे टाकलेले कास्टिंग या ग्रुपमधील सर्व Lines ना त्यांच्या Capacity प्रमाणे आपोआप विभागले जाईल (${breakdown}).`;
+      hintBox.innerHTML = `ℹ️ <b>${lineObj.commonCast}:</b> तुम्ही येथे टाकलेले कास्टिंग या ग्रुपमधील सर्व Lines ना त्यांच्या Capacity प्रमाणे आपोआप विभागले जाईल (${breakdown}).`;
       hintBox.classList.remove('hidden');
     }
 
-    // Calculate effective casting received for a specific line (including Pro-rata share from Common Casting Group)
     function getEffectiveIncomingCasting(lineObj) {
       const directIncoming = entries.filter(e => e.line === lineObj.name).reduce((s, e) => s + (e.incoming || 0), 0);
       if (!lineObj.commonCast || lineObj.commonCast === 'Not Applicable') {
@@ -984,6 +1023,7 @@
         partNo: lineObj.partNo || '',
         customer: lineObj.customer || '',
         plant: lineObj.plant || '',
+        commonCast: lineObj.commonCast || 'Not Applicable',
         prodSup: lineObj.prodSup || currentUser.name,
         qualSup: lineObj.qualSup || '',
         prodHead: lineObj.prodHead || '',
@@ -1039,6 +1079,7 @@
         partNo: lineObj.partNo || '',
         customer: lineObj.customer || '',
         plant: lineObj.plant || '',
+        commonCast: lineObj.commonCast || 'Not Applicable',
         prodSup: lineObj.prodSup || '',
         qualSup: lineObj.qualSup || currentUser.name,
         prodHead: lineObj.prodHead || '',
@@ -1084,8 +1125,8 @@
       const idx = entries.findIndex(x => x.id === entry.id);
       if (idx > -1) entries[idx] = entry;
       else entries.unshift(entry);
-      localStorage.setItem('mm_entries_v5', JSON.stringify(entries));
-      db.collection('dt_entries_v5').doc(String(entry.id)).set(entry);
+      localStorage.setItem('mm_entries_v6', JSON.stringify(entries));
+      db.collection('dt_entries_v6').doc(String(entry.id)).set(entry);
       renderAll();
     }
 
@@ -1112,8 +1153,8 @@
 
       entries[idx].status = decision;
       entries[idx].headRemark = `${decision} by ${currentUser.name}: ${remark}`;
-      localStorage.setItem('mm_entries_v5', JSON.stringify(entries));
-      db.collection('dt_entries_v5').doc(String(id)).update({
+      localStorage.setItem('mm_entries_v6', JSON.stringify(entries));
+      db.collection('dt_entries_v6').doc(String(id)).update({
         status: decision,
         headRemark: entries[idx].headRemark
       });
@@ -1178,8 +1219,8 @@
       if (pwd !== 'ADMIN@2026') { alert('चुकीचा पासवर्ड!'); return; }
 
       entries = entries.filter(x => x.id !== id);
-      localStorage.setItem('mm_entries_v5', JSON.stringify(entries));
-      db.collection('dt_entries_v5').doc(String(id)).delete();
+      localStorage.setItem('mm_entries_v6', JSON.stringify(entries));
+      db.collection('dt_entries_v6').doc(String(id)).delete();
       renderAll();
     }
 
@@ -1191,6 +1232,10 @@
       const idx = parseInt(document.getElementById('m-edit-idx').value);
       const ct = parseInt(document.getElementById('m-cycle-time').value);
       const cap = calcMonthlyCapacityFromCycle(ct);
+      const isCommon = document.getElementById('m-common-select').value === 'Applicable';
+      const commonName = isCommon
+        ? (document.getElementById('m-common-cast').value.trim() || `Common Casting - ${document.getElementById('m-line-name').value.trim()}`)
+        : 'Not Applicable';
 
       const obj = {
         name: document.getElementById('m-line-name').value.trim(),
@@ -1200,7 +1245,7 @@
         customer: document.getElementById('m-customer').value.trim(),
         plant: document.getElementById('m-plant').value.trim(),
         rate: parseInt(document.getElementById('m-rate').value),
-        commonCast: document.getElementById('m-common-cast').value.trim() || 'Not Applicable',
+        commonCast: commonName,
         prodSup: document.getElementById('m-prod-sup').value.trim(),
         prodSupPhone: document.getElementById('m-prod-sup-phone').value.trim(),
         prodHead: document.getElementById('m-prod-head').value.trim(),
@@ -1217,7 +1262,8 @@
       document.getElementById('m-edit-idx').value = '-1';
       document.getElementById('m-save-btn').textContent = '+ Master मध्ये सेव्ह करा';
       e.target.reset();
-      document.getElementById('m-common-cast').value = 'Not Applicable';
+      document.getElementById('m-common-select').value = 'Not Applicable';
+      toggleCommonCastingInput();
       pushMasterToCloud();
       refreshDropdowns();
       renderAll();
@@ -1233,7 +1279,16 @@
       document.getElementById('m-customer').value = l.customer;
       document.getElementById('m-plant').value = l.plant;
       document.getElementById('m-rate').value = l.rate;
-      document.getElementById('m-common-cast').value = l.commonCast || 'Not Applicable';
+
+      if (l.commonCast && l.commonCast !== 'Not Applicable') {
+        document.getElementById('m-common-select').value = 'Applicable';
+        document.getElementById('m-common-cast').value = l.commonCast;
+      } else {
+        document.getElementById('m-common-select').value = 'Not Applicable';
+        document.getElementById('m-common-cast').value = 'Not Applicable';
+      }
+      toggleCommonCastingInput();
+
       document.getElementById('m-prod-sup').value = l.prodSup || '';
       document.getElementById('m-prod-sup-phone').value = l.prodSupPhone || '';
       document.getElementById('m-prod-head').value = l.prodHead || '';
@@ -1257,7 +1312,7 @@
     }
 
     // ==========================================
-    // DASHBOARD & DAY-WISE CHARTS
+    // DASHBOARD & GROUPED DATE-WISE TABLE
     // ==========================================
     function resetCeoFilters() {
       ['ceo-f-cust', 'ceo-f-plant', 'ceo-f-line', 'ceo-f-sup', 'ceo-f-head'].forEach(id => document.getElementById(id).value = 'ALL');
@@ -1472,16 +1527,38 @@
                (!fDate || e.date === fDate);
       });
 
+      // Sort by Date (descending) AND group Common Casting parts one below another
+      filtered.sort((a, b) => {
+        if (a.date !== b.date) return b.date.localeCompare(a.date);
+        const lineA = masterLines.find(l => l.name === a.line) || {};
+        const lineB = masterLines.find(l => l.name === b.line) || {};
+        const ccA = a.commonCast || lineA.commonCast || 'Not Applicable';
+        const ccB = b.commonCast || lineB.commonCast || 'Not Applicable';
+        if (ccA !== ccB) {
+          if (ccA === 'Not Applicable') return 1;
+          if (ccB === 'Not Applicable') return -1;
+          return ccA.localeCompare(ccB);
+        }
+        return a.line.localeCompare(b.line);
+      });
+
       document.getElementById('shop-table-body').innerHTML = filtered.map(e => {
         const canManage = canUserManageEntry(e);
+        const lineObj = masterLines.find(l => l.name === e.line) || {};
+        const commonCast = e.commonCast || lineObj.commonCast || 'Not Applicable';
+        const isCommon = commonCast !== 'Not Applicable';
         const targetHead = e.type === 'PROD' ? (e.prodHead || '-') : (e.qualHead || '-');
         const statusColor = e.status === 'Approved' ? 'bg-emerald-100 text-emerald-800'
           : (e.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
 
         return `
-          <tr class="hover:bg-slate-50">
+          <tr class="hover:bg-slate-50 ${isCommon ? 'bg-purple-50/40' : ''}">
             <td class="p-3 font-bold">${e.date}<br><span class="text-[10px] text-slate-400">${e.shift} (${e.type})</span></td>
-            <td class="p-3 font-bold">${e.line} (${e.partNo || ''})<br><span class="text-[10px] text-slate-500">${e.customer || ''} | ${e.plant || ''}</span></td>
+            <td class="p-3 font-bold">
+              ${e.line} (${e.partNo || ''})
+              ${isCommon ? `<br><span class="inline-block mt-0.5 px-1.5 py-0.5 bg-purple-100 text-purple-900 rounded text-[10px] font-extrabold">🔗 ${commonCast}</span>` : ''}
+              <br><span class="text-[10px] text-slate-500">${e.customer || ''} | ${e.plant || ''}</span>
+            </td>
             <td class="p-3 text-[11px]">Sup: <b>${e.submittedBy}</b><br>Head: <b>${targetHead}</b></td>
             <td class="p-3">Cast: <b>${e.incoming}</b> | Prod: <b>${e.prodQty}</b> | Disp: <b class="text-emerald-700">${e.dispQty}</b></td>
             <td class="p-3 text-[11px]">Loss: <b>${e.totalLossMin || 0}m</b> | Mach: <b class="text-rose-600">${e.machRej || 0}</b> | Fdy: <b class="text-orange-600">${e.fdyRej || 0}</b> | Hold: <b class="text-purple-700">${e.holdQty || 0}</b></td>
