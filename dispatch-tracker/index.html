@@ -1692,7 +1692,7 @@
             const dayDateObj = new Date(year, month - 1, d);
             const isTuesday = dayDateObj.getDay() === 2;
 
-            const dayEntries = entries.filter(e => e.date === dateStr && (e.lineKey === key || e.line === l.name));
+            const dayEntries = entries.filter(e => e.date === dateStr && (e.lineKey ? e.lineKey === key : e.line === l.name));
             let val = '';
 
             if (rDef.key === 'casting') {
@@ -1778,7 +1778,7 @@
     function getLineStatus(l) {
       const key = getLineKey(l);
       const cellPlan = getCellPlanShare(l);
-      const lineEntries = entries.filter(e => e.lineKey === key || e.line === l.name);
+      const lineEntries = entries.filter(e => e.lineKey ? e.lineKey === key : e.line === l.name);
 
       const totalIncoming = lineEntries.reduce((s, e) => s + (e.incoming || 0), 0);
       const totalProd = lineEntries.reduce((s, e) => s + (e.prodQty || 0), 0);
