@@ -81,6 +81,7 @@
         <button onclick="resetCeoFilters()" class="text-xs font-bold text-emerald-700 underline">फिल्टर रिसेट करा</button>
       </div>
 
+      <!-- Filters -->
       <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-white p-3 rounded-2xl shadow-sm border border-slate-200 text-xs">
         <select id="ceo-f-cust" onchange="renderAll()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 font-bold">
           <option value="ALL">सर्व Customers</option>
@@ -99,6 +100,7 @@
         </select>
       </div>
 
+      <!-- KPI Cards -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <p class="text-[11px] font-bold text-slate-500">Dispatch Plan vs Actual</p>
@@ -108,7 +110,7 @@
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <p class="text-[11px] font-bold text-slate-500">एकूण आर्थिक नुकसान (₹)</p>
           <p id="kpi-total-loss-rs" class="text-xl font-extrabold text-rose-600 mt-1">₹ 0</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Rej + Downtime Loss</p>
+          <p id="kpi-loss-split" class="text-[11px] text-slate-500 mt-0.5">Rej + Downtime Loss</p>
         </div>
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <p class="text-[11px] font-bold text-slate-500">Rejection & Hold (Qty)</p>
@@ -118,36 +120,43 @@
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
           <p class="text-[11px] font-bold text-slate-500">Immature (Approval बाकी)</p>
           <p id="kpi-immature-count" class="text-xl font-extrabold text-blue-600 mt-1">0</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">Head मंजुरी बाकी</p>
+          <p id="kpi-immature-sub" class="text-[11px] text-slate-500 mt-0.5">Head मंजुरी बाकी</p>
         </div>
       </div>
 
+      <!-- Combined Packed FG Stock & Unpacked WIP Stock -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2">
-        <h3 class="text-xs font-extrabold text-indigo-900">Part-wise Combined FG Stock (सर्व Cells मिळून एकत्रित FG स्टॉक)</h3>
-        <div id="combined-fg-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+        <h3 class="text-xs font-extrabold text-indigo-900">Part-wise Packed FG Stock व Unpacked WIP Stock (सर्व Cells एकत्रित)</h3>
+        <div id="combined-fg-cards" class="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 gap-2.5 text-xs"></div>
       </div>
 
+      <!-- 5 DAY-WISE PERFORMANCE CHARTS WITH FINAL 'TOTAL' BAR -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-          <h3 class="text-xs font-extrabold text-emerald-900 mb-2">१. Day-wise Dispatch Plan vs Actual</h3>
-          <canvas id="chart-day-dispatch" height="190"></canvas>
+          <h3 class="text-xs font-extrabold text-purple-900 mb-2">१. Casting Plan vs Actual Received (Day-wise + Total)</h3>
+          <canvas id="chart-day-casting" height="190"></canvas>
         </div>
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-          <h3 class="text-xs font-extrabold text-blue-900 mb-2">२. Day-wise Production Plan vs Actual</h3>
+          <h3 class="text-xs font-extrabold text-blue-900 mb-2">२. Production Plan vs Actual (Day-wise + Total)</h3>
           <canvas id="chart-day-prod" height="190"></canvas>
         </div>
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-          <h3 class="text-xs font-extrabold text-amber-900 mb-2">३. Day-wise Rejection Trend (Machining vs Foundry)</h3>
-          <canvas id="chart-day-rej" height="190"></canvas>
+          <h3 class="text-xs font-extrabold text-emerald-900 mb-2">३. Dispatch Plan vs Actual (Day-wise + Total)</h3>
+          <canvas id="chart-day-dispatch" height="190"></canvas>
         </div>
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-          <h3 class="text-xs font-extrabold text-rose-900 mb-2">४. Day-wise Production Losses (मिनिटे)</h3>
-          <canvas id="chart-day-loss" height="190"></canvas>
+          <h3 class="text-xs font-extrabold text-rose-900 mb-2">४. Machining Rejection Trend (Day-wise + Total)</h3>
+          <canvas id="chart-day-mach-rej" height="190"></canvas>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 md:col-span-2">
+          <h3 class="text-xs font-extrabold text-amber-900 mb-2">५. Foundry Rejection Trend (Day-wise + Total)</h3>
+          <canvas id="chart-day-fdy-rej" height="130"></canvas>
         </div>
       </div>
 
+      <!-- Line / Cell Summary Cards -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-        <h3 class="text-xs font-extrabold text-slate-700">Line & Cell-wise Dispatch, Auto-Allotted Casting Balance व अलर्ट्स</h3>
+        <h3 class="text-xs font-extrabold text-slate-700">Line & Cell-wise Casting, WIP (Unpacked) आणि Packed FG Balance</h3>
         <div id="ceo-line-cards" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
       </div>
     </section>
@@ -177,15 +186,15 @@
           </div>
 
           <div>
-            <label class="block font-bold mb-1">Combined FG Stock (सर्व Cells)</label>
+            <label class="block font-bold mb-1">Opening Packed FG Stock</label>
             <input type="number" id="plan-fg" oninput="previewPartPlanMath()" min="0" value="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
           </div>
           <div>
-            <label class="block font-bold mb-1">Combined WIP Stock (सर्व Cells)</label>
+            <label class="block font-bold mb-1">Opening WIP Stock (Unpacked)</label>
             <input type="number" id="plan-wip" oninput="previewPartPlanMath()" min="0" value="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
           </div>
           <div>
-            <label class="block font-bold mb-1">Opening Casting Stock (एकूण)</label>
+            <label class="block font-bold mb-1">Opening Casting Stock</label>
             <input type="number" id="plan-casting" oninput="previewPartPlanMath()" min="0" value="0" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold">
           </div>
           <div>
@@ -209,13 +218,13 @@
       </div>
     </section>
 
-    <!-- 3. PRODUCTION SUPERVISOR ENTRY -->
+    <!-- 3. PRODUCTION SUPERVISOR ENTRY (WITH PACKED MATERIAL QTY) -->
     <section id="view-prod_entry" class="view-section hidden space-y-4">
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
         <div class="flex justify-between items-center mb-2">
           <div>
             <h2 class="text-base font-extrabold text-emerald-900">Production Supervisor नोंद</h2>
-            <p id="prod-line-lock-msg" class="text-xs text-slate-500">फक्त Assigned Line/Cell निवडता येईल.</p>
+            <p id="prod-line-lock-msg" class="text-xs text-slate-500">फक्त Packed Material हे FG स्टॉकमध्ये जाईल; उरलेले WIP मध्ये राहील.</p>
           </div>
           <span id="prod-edit-badge" class="hidden px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-extrabold">Head / Admin Edit Mode</span>
         </div>
@@ -241,14 +250,18 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div>
-              <label id="prod-incoming-label" class="block font-bold mb-1 text-blue-800">एकूण आलेले Casting</label>
+              <label id="prod-incoming-label" class="block font-bold mb-1 text-blue-800">आलेले Casting</label>
               <input type="number" id="prod-incoming" oninput="previewCastingDivision()" min="0" required value="0" class="w-full bg-blue-50 border border-blue-300 rounded-xl p-2.5 font-bold">
             </div>
             <div>
               <label class="block font-bold mb-1 text-emerald-800">Production Qty</label>
               <input type="number" id="prod-qty" oninput="checkProd80PctIndicator()" min="0" required value="0" class="w-full bg-emerald-50 border border-emerald-300 rounded-xl p-2.5 font-bold">
+            </div>
+            <div>
+              <label class="block font-bold mb-1 text-indigo-800">Packed Material (FG)</label>
+              <input type="number" id="prod-packed" min="0" required value="0" class="w-full bg-indigo-50 border border-indigo-300 rounded-xl p-2.5 font-bold">
             </div>
             <div>
               <label class="block font-bold mb-1 text-purple-800">Dispatch Qty</label>
@@ -271,7 +284,7 @@
       </div>
     </section>
 
-    <!-- 4. QUALITY SUPERVISOR ENTRY (MACHINING > 0.50% & FOUNDRY > 8% CRITERIA) -->
+    <!-- 4. QUALITY SUPERVISOR ENTRY -->
     <section id="view-qual_entry" class="view-section hidden space-y-4">
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
         <div class="flex justify-between items-center mb-2">
@@ -351,14 +364,14 @@
       </div>
     </section>
 
-    <!-- 5. DATE-WISE PERFORMANCE MATRIX (WITH TOTAL, PLAN VS ACTUAL, PART TOTAL & PASSWORD EDIT/DELETE) -->
+    <!-- 5. DATE-WISE PERFORMANCE MATRIX (EXCEL FORMAT) -->
     <section id="view-shop" class="view-section hidden space-y-5">
 
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-extrabold text-emerald-950">Date-wise Performance Matrix (Excel Format)</h2>
-            <p class="text-[11px] text-slate-500">कोणत्याही तारखेच्या आकड्यावर क्लिक करून पासवर्डने Edit / Delete करता येईल. शेवटी Total व Plan vs Actual दिले आहे.</p>
+            <p class="text-[11px] text-slate-500">चालू तारीख पिवळ्या रंगात हायलाईट केली आहे. Loss (Hrs) सेल किंवा Total Loss वर क्लिक केल्यास लॉसचे तपशील दिसतील.</p>
           </div>
           <div class="flex items-center gap-2">
             <input type="month" id="matrix-month" onchange="renderMatrixTable()" class="bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs font-extrabold">
@@ -414,7 +427,7 @@
                 <th class="p-2.5">दिनांक / शिफ्ट</th>
                 <th class="p-2.5">Line / Part / Cell No</th>
                 <th class="p-2.5">Supervisor & Head</th>
-                <th class="p-2.5">Cast / Prod / Disp</th>
+                <th class="p-2.5">Cast / Prod / Packed / Disp</th>
                 <th class="p-2.5">Loss (Hrs) / Mach / Fdy / Hold</th>
                 <th class="p-2.5">Status & Criteria</th>
                 <th class="p-2.5">Actions</th>
@@ -567,6 +580,17 @@
     </div>
   </div>
 
+  <!-- Losses Breakdown Modal (Day-wise or Monthly Total Losses) -->
+  <div id="modal-losses-detail" class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 id="loss-modal-title" class="font-extrabold text-sm text-rose-900">Production Losses तपशील</h3>
+        <button onclick="closeModal('modal-losses-detail')" class="text-xl font-bold">&times;</button>
+      </div>
+      <div id="loss-modal-body" class="space-y-1.5 text-xs"></div>
+    </div>
+  </div>
+
   <!-- Matrix Cell Day Entries Modal (Password Protected Edit / Delete) -->
   <div id="modal-matrix-day" class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 hidden">
     <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto">
@@ -601,12 +625,10 @@
         <h3 class="font-extrabold text-sm">प्रलंबित मंजुरी (Mandatory Approval नोंदी)</h3>
         <button onclick="closeModal('modal-notifs')" class="text-xl font-bold">&times;</button>
       </div>
-
       <div class="bg-slate-100 p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
         <span class="font-bold text-slate-600">Head निवडा:</span>
         <select id="notif-quick-head" onchange="quickHeadLogin()" class="bg-white border border-slate-300 rounded-lg p-1.5 font-extrabold text-emerald-900 flex-1"></select>
       </div>
-
       <div id="notif-list" class="space-y-2.5 text-xs"></div>
     </div>
   </div>
@@ -630,11 +652,11 @@
       "Setting / setup change", "Fixture", "Robot", "Quality issue", "Other", "No plan"
     ];
 
-    let masterLines = JSON.parse(localStorage.getItem('mm_lines_v9')) || [];
-    let partPlans = JSON.parse(localStorage.getItem('mm_part_plans_v9')) || {};
-    let entries = JSON.parse(localStorage.getItem('mm_entries_v9')) || [];
+    let masterLines = JSON.parse(localStorage.getItem('mm_lines_v10')) || JSON.parse(localStorage.getItem('mm_lines_v9')) || [];
+    let partPlans = JSON.parse(localStorage.getItem('mm_part_plans_v10')) || JSON.parse(localStorage.getItem('mm_part_plans_v9')) || {};
+    let entries = JSON.parse(localStorage.getItem('mm_entries_v10')) || JSON.parse(localStorage.getItem('mm_entries_v9')) || [];
     let currentUser = { name: "Guest", role: "VIEW", allowedKeys: [] };
-    let charts = { disp: null, prod: null, rej: null, loss: null };
+    let charts = { cast: null, prod: null, disp: null, machRej: null, fdyRej: null };
 
     function getLineKey(l) {
       return l.id || `${l.name}__${l.cellNo || 'NA'}`;
@@ -680,8 +702,8 @@
           const d = doc.data();
           if (d.lines) masterLines = d.lines;
           if (d.partPlans) partPlans = d.partPlans;
-          localStorage.setItem('mm_lines_v9', JSON.stringify(masterLines));
-          localStorage.setItem('mm_part_plans_v9', JSON.stringify(partPlans));
+          localStorage.setItem('mm_lines_v10', JSON.stringify(masterLines));
+          localStorage.setItem('mm_part_plans_v10', JSON.stringify(partPlans));
           refreshDropdowns();
           renderAll();
         }
@@ -689,14 +711,14 @@
 
       db.collection('dt_entries_v9').orderBy('id', 'desc').limit(800).onSnapshot(snap => {
         entries = snap.docs.map(d => d.data());
-        localStorage.setItem('mm_entries_v9', JSON.stringify(entries));
+        localStorage.setItem('mm_entries_v10', JSON.stringify(entries));
         renderAll();
       });
     }
 
     function pushMasterToCloud() {
-      localStorage.setItem('mm_lines_v9', JSON.stringify(masterLines));
-      localStorage.setItem('mm_part_plans_v9', JSON.stringify(partPlans));
+      localStorage.setItem('mm_lines_v10', JSON.stringify(masterLines));
+      localStorage.setItem('mm_part_plans_v10', JSON.stringify(partPlans));
       db.collection('dt_master_v9').doc('config').set({
         lines: masterLines, partPlans: partPlans
       }, { merge: true });
@@ -1066,6 +1088,7 @@
       return {
         sched: Math.round(pPlan.sched * ratio),
         initFG: Math.round(pPlan.fg * ratio),
+        initWIP: Math.round((pPlan.wip || 0) * ratio),
         initCasting: Math.round(pPlan.casting * ratio),
         dailyProdTarget: Math.round(m.dailyProdTarget * ratio),
         dailyDispatchTarget: Math.round(m.dailyDispatchTarget * ratio),
@@ -1089,7 +1112,6 @@
 
       if (!lineObj) return;
 
-      // Check if an Auto-Split casting entry already exists for this Line, Date & Shift
       const existingAutoCast = entries.find(e =>
         e.type === 'PROD' &&
         e.lineKey === key &&
@@ -1106,7 +1128,7 @@
       } else {
         incInput.readOnly = false;
         incInput.classList.remove('bg-purple-100', 'text-purple-950', 'border-purple-400');
-        incLabel.textContent = `एकूण आलेले Casting`;
+        incLabel.textContent = `आलेले Casting`;
       }
       previewCastingDivision();
     }
@@ -1150,7 +1172,7 @@
     }
 
     // ==========================================
-    // 3. APPROVAL CRITERIA INDICATORS (PROD <80%, MACH REJ >0.50%, FDY REJ >8%)
+    // 3. APPROVAL CRITERIA INDICATORS
     // ==========================================
     function getShiftCapacityForLine(lineObj) {
       const dailyCap = Math.floor(((22 * 3600) / (lineObj.cycleTime || 60)) * 0.85);
@@ -1234,6 +1256,7 @@
       const totalIncoming = parseInt(document.getElementById('prod-incoming').value) || 0;
       const isReadOnlyIncoming = document.getElementById('prod-incoming').readOnly;
       const prodQty = parseInt(document.getElementById('prod-qty').value) || 0;
+      const packedQty = parseInt(document.getElementById('prod-packed').value) || 0;
       const dispQty = parseInt(document.getElementById('prod-dispatch').value) || 0;
       const dateStr = document.getElementById('prod-date').value;
       const shiftStr = document.getElementById('prod-shift').value;
@@ -1241,7 +1264,6 @@
       let myIncoming = totalIncoming;
       let otherLinesToAutoCreate = [];
 
-      // If supervisor entered fresh common casting (not read-only), divide by capacity & auto-create entries for other parts
       if (!editId && !isReadOnlyIncoming && totalIncoming > 0 && lineObj.commonCast && lineObj.commonCast !== 'Not Applicable') {
         const groupLines = masterLines.filter(l => l.commonCast === lineObj.commonCast);
         if (groupLines.length > 1) {
@@ -1259,7 +1281,6 @@
         }
       }
 
-      // If an auto-split entry already existed for this cell/date/shift, update that entry instead of duplicating casting
       const existingAutoEntry = (!editId && isReadOnlyIncoming)
         ? entries.find(x => x.type === 'PROD' && x.lineKey === key && x.date === dateStr && x.shift === shiftStr && x.isAutoSplitCasting === true)
         : null;
@@ -1294,6 +1315,7 @@
         incoming: myIncoming,
         isAutoSplitCasting: false,
         prodQty: prodQty,
+        packedQty: packedQty,
         dispQty: dispQty,
         machRej: 0, fdyRej: 0, holdQty: 0, rewQty: 0, rejCat: '-',
         losses: losses,
@@ -1325,6 +1347,7 @@
           incoming: item.qty,
           isAutoSplitCasting: true,
           prodQty: 0,
+          packedQty: 0,
           dispQty: 0,
           machRej: 0, fdyRej: 0, holdQty: 0, rewQty: 0, rejCat: '-',
           losses: {},
@@ -1350,7 +1373,7 @@
           "Production < 80% — Mandatory Approval!",
           `उत्पादन कॅपॅसिटीच्या ${effPct}% (<80%) झाले आहे. Production Head (${lineObj.prodHead}) यांना अप्रूव्हलसाठी WhatsApp पाठवा:`,
           lineObj.prodHeadPhone,
-          `नमस्कार ${lineObj.prodHead},\n*MANDATORY Production Approval Alert (<80% Cap)*\nLine: *${getLineDisplayLabel(lineObj)}*\nDate: ${entry.date} (${entry.shift})\nProd: ${entry.prodQty} / ${shiftCap} (${effPct}%)\nCast Allotted: ${myIncoming} | Loss: ${totalLossMin}m\nApprove/Reject करण्यासाठी क्लिक करा:\n${approveLink}`
+          `नमस्कार ${lineObj.prodHead},\n*MANDATORY Production Approval Alert (<80% Cap)*\nLine: *${getLineDisplayLabel(lineObj)}*\nDate: ${entry.date} (${entry.shift})\nProd: ${entry.prodQty} / ${shiftCap} (${effPct}%)\nPacked: ${packedQty} | Disp: ${entry.dispQty} | Loss: ${totalLossMin}m\nApprove/Reject करण्यासाठी क्लिक करा:\n${approveLink}`
         );
       } else if (editId) {
         showWhatsAppModal(
@@ -1411,7 +1434,7 @@
         qualSup: lineObj.qualSup || currentUser.name,
         prodHead: lineObj.prodHead || '',
         qualHead: lineObj.qualHead || '',
-        incoming: 0, prodQty: 0, dispQty: 0,
+        incoming: 0, prodQty: 0, packedQty: 0, dispQty: 0,
         machRej: machRej,
         fdyRej: fdyRej,
         holdQty: holdQty,
@@ -1456,14 +1479,69 @@
       const idx = entries.findIndex(x => x.id === entry.id);
       if (idx > -1) entries[idx] = entry;
       else entries.unshift(entry);
-      localStorage.setItem('mm_entries_v9', JSON.stringify(entries));
+      localStorage.setItem('mm_entries_v10', JSON.stringify(entries));
       db.collection('dt_entries_v9').doc(String(entry.id)).set(entry);
       renderAll();
     }
 
     // ==========================================
-    // HEAD APPROVE / REJECT / EDIT + PASSWORD DELETE
+    // LOSSES BREAKDOWN MODAL & PASSWORD EDIT/DELETE
     // ==========================================
+    function openLossesDetailModal(title, targetEntries) {
+      const sums = {};
+      LOSS_CATEGORIES.forEach(c => sums[c] = 0);
+      let grandMin = 0;
+
+      targetEntries.forEach(e => {
+        if (e.losses) {
+          LOSS_CATEGORIES.forEach(c => {
+            const val = e.losses[c] || 0;
+            sums[c] += val;
+            grandMin += val;
+          });
+        }
+      });
+
+      document.getElementById('loss-modal-title').textContent = title;
+      if (grandMin === 0) {
+        document.getElementById('loss-modal-body').innerHTML = `<p class="text-slate-500 py-3 text-center">कोणताही प्रोडक्शन लॉस नोंदवलेला नाही.</p>`;
+      } else {
+        document.getElementById('loss-modal-body').innerHTML =
+          LOSS_CATEGORIES.filter(c => sums[c] > 0).map(c => `
+            <div class="p-2.5 bg-rose-50 border border-rose-200 rounded-xl flex justify-between items-center">
+              <span class="font-bold text-slate-800">${c}</span>
+              <span class="font-extrabold text-rose-700">${sums[c]} मिनिटे (${(sums[c] / 60).toFixed(2)} तास)</span>
+            </div>
+          `).join('') +
+          `<div class="p-2.5 bg-slate-800 text-white rounded-xl flex justify-between items-center mt-2">
+            <span class="font-extrabold">एकूण Loss</span>
+            <span class="font-extrabold">${grandMin} मिनिटे (${(grandMin / 60).toFixed(2)} तास)</span>
+          </div>`;
+      }
+      document.getElementById('modal-losses-detail').classList.remove('hidden');
+    }
+
+    function viewDayLossesForCell(lineKey, dateStr) {
+      const lineObj = masterLines.find(l => getLineKey(l) === lineKey);
+      if (!lineObj) return;
+      const dayEntries = entries.filter(e => e.date === dateStr && isEntryForLine(e, lineObj));
+      openLossesDetailModal(`${getLineDisplayLabel(lineObj)} — ${dateStr} Losses`, dayEntries);
+    }
+
+    function viewMonthLossesForCell(lineKey, monthStr) {
+      const lineObj = masterLines.find(l => getLineKey(l) === lineKey);
+      if (!lineObj) return;
+      const monthEntries = entries.filter(e => (e.date || '').startsWith(monthStr) && isEntryForLine(e, lineObj));
+      openLossesDetailModal(`${getLineDisplayLabel(lineObj)} — ${monthStr} एकूण Losses`, monthEntries);
+    }
+
+    function viewMonthLossesForPartGroup(partKey, monthStr) {
+      const group = getGroupedParts().find(g => g.partKey === partKey);
+      if (!group) return;
+      const monthEntries = entries.filter(e => (e.date || '').startsWith(monthStr) && group.lines.some(l => isEntryForLine(e, l)));
+      openLossesDetailModal(`PART TOTAL: ${group.name} (${group.partNo}) — ${monthStr} Losses`, monthEntries);
+    }
+
     function handleHeadDecision(id, decision) {
       const idx = entries.findIndex(e => e.id === id);
       if (idx === -1) return;
@@ -1482,7 +1560,7 @@
 
       entries[idx].status = decision;
       entries[idx].headRemark = `${decision} by ${currentUser.name}: ${remark}`;
-      localStorage.setItem('mm_entries_v9', JSON.stringify(entries));
+      localStorage.setItem('mm_entries_v10', JSON.stringify(entries));
       db.collection('dt_entries_v9').doc(String(id)).update({
         status: decision,
         headRemark: entries[idx].headRemark
@@ -1520,6 +1598,7 @@
         document.getElementById('prod-incoming').readOnly = false;
         document.getElementById('prod-incoming').value = e.incoming;
         document.getElementById('prod-qty').value = e.prodQty;
+        document.getElementById('prod-packed').value = e.packedQty || 0;
         document.getElementById('prod-dispatch').value = e.dispQty;
         LOSS_CATEGORIES.forEach((cat, idx) => {
           document.getElementById(`loss-${idx}`).value = (e.losses && e.losses[cat]) || 0;
@@ -1545,13 +1624,12 @@
       if (pwd !== 'ADMIN@2026') { alert('चुकीचा पासवर्ड! डेटा सुरक्षित आहे.'); return; }
 
       entries = entries.filter(x => x.id !== id);
-      localStorage.setItem('mm_entries_v9', JSON.stringify(entries));
+      localStorage.setItem('mm_entries_v10', JSON.stringify(entries));
       db.collection('dt_entries_v9').doc(String(id)).delete();
       closeModal('modal-matrix-day');
       renderAll();
     }
 
-    // Open day-specific entries modal when clicking a cell in Matrix Table
     function openMatrixDayModal(lineKey, dateStr) {
       const lineObj = masterLines.find(l => getLineKey(l) === lineKey);
       if (!lineObj) return;
@@ -1565,7 +1643,7 @@
             <p class="font-extrabold">${e.shift} [${e.type}] — ${e.status}</p>
             <p class="text-[11px] text-slate-600">
               ${e.type === 'PROD'
-                ? `Cast: ${e.incoming} | Prod: ${e.prodQty} | Disp: ${e.dispQty} | Loss: ${e.totalLossMin}m`
+                ? `Cast: ${e.incoming} | Prod: ${e.prodQty} | Packed: ${e.packedQty || 0} | Disp: ${e.dispQty} | Loss: ${e.totalLossMin}m`
                 : `Mach Rej: ${e.machRej} | Fdy Rej: ${e.fdyRej} | Hold: ${e.holdQty}`}
             </p>
           </div>
@@ -1685,7 +1763,7 @@
     }
 
     // ==========================================
-    // EXCEL MATRIX TABLE (WITH TOTAL, PLAN VS ACTUAL SUMMARY & PART TOTAL ROW)
+    // EXCEL MATRIX TABLE (CASTING PLAN VS ACTUAL, PACKED ROW, TODAY HIGHLIGHT, CLICKABLE LOSSES)
     // ==========================================
     function renderMatrixTable() {
       const monthStr = document.getElementById('matrix-month').value || new Date().toISOString().slice(0, 7);
@@ -1705,7 +1783,6 @@
         (fCommon === 'ALL' || l.commonCast === fCommon)
       );
 
-      // Group by Part Number first so Part Total row appears right below all cells of that part
       lines.sort((a, b) => {
         const partCmp = (a.partNo + a.name).localeCompare(b.partNo + b.name);
         if (partCmp !== 0) return partCmp;
@@ -1714,29 +1791,34 @@
 
       let dayColsHead = '';
       for (let d = 1; d <= daysInMonth; d++) {
-        dayColsHead += `<th class="p-2 border border-slate-300 text-center min-w-[44px]">${d}</th>`;
+        const dateStr = `${monthStr}-${String(d).padStart(2, '0')}`;
+        const isToday = dateStr === todayStr;
+        dayColsHead += `<th class="p-2 border border-slate-300 text-center min-w-[44px] ${isToday ? 'bg-amber-300 text-slate-950 ring-2 ring-amber-500' : ''}">${d}${isToday ? '<br><span class="text-[8px]">TODAY</span>' : ''}</th>`;
       }
 
       document.getElementById('matrix-thead').innerHTML = `
         <tr class="bg-slate-200">
           <th colspan="3" class="p-2 border border-slate-300 text-center bg-slate-100">Month: ${monthStr}</th>
-          <th colspan="${daysInMonth}" class="p-2 border border-slate-300 text-center bg-emerald-100 text-emerald-950">Date (Click cell to Edit/Delete)</th>
+          <th colspan="${daysInMonth}" class="p-2 border border-slate-300 text-center bg-emerald-100 text-emerald-950">Date (चालू तारीख हायलाईट केली आहे)</th>
           <th colspan="2" class="p-2 border border-slate-300 text-center bg-amber-100 text-amber-950">Summary</th>
         </tr>
         <tr class="bg-slate-100">
           <th class="p-2 border border-slate-300 sticky-col-1 bg-slate-100 min-w-[130px]">Line / Part</th>
           <th class="p-2 border border-slate-300 sticky-col-2 bg-slate-100 min-w-[75px]">Cell No</th>
-          <th class="p-2 border border-slate-300 sticky-col-3 bg-slate-100 min-w-[130px]">Parameter</th>
+          <th class="p-2 border border-slate-300 sticky-col-3 bg-slate-100 min-w-[135px]">Parameter</th>
           ${dayColsHead}
           <th class="p-2 border border-slate-300 text-center bg-amber-50 min-w-[70px]">Total</th>
-          <th class="p-2 border border-slate-300 text-center bg-blue-50 min-w-[135px]">Plan vs Actual</th>
+          <th class="p-2 border border-slate-300 text-center bg-blue-50 min-w-[145px]">Plan vs Actual</th>
         </tr>
       `;
 
+      // 11 Parameters including Casting Plan, Casting Received & Packed Material
       const rowDefs = [
-        { key: 'casting', label: 'Casting Received', bg: 'bg-blue-50/40' },
+        { key: 'castPlan', label: 'Casting Plan', bg: 'bg-blue-50/20' },
+        { key: 'casting', label: 'Casting Received', bg: 'bg-blue-50/50 font-bold' },
         { key: 'prodPlan', label: 'Production plan', bg: 'bg-white' },
         { key: 'actProd', label: 'Actual Production', bg: 'bg-emerald-50/40 font-bold' },
+        { key: 'packed', label: 'Packed Material (FG)', bg: 'bg-indigo-50/50 font-bold' },
         { key: 'lossHrs', label: 'Loss (Hrs)', bg: 'bg-white' },
         { key: 'machRej', label: 'Mach Rej.', bg: 'bg-rose-50/30' },
         { key: 'fdyRej', label: 'Fdy. Rej', bg: 'bg-orange-50/30' },
@@ -1745,7 +1827,7 @@
         { key: 'actDisp', label: 'Actual Dispatch', bg: 'bg-emerald-50/60 font-bold' }
       ];
 
-      // Group lines by Part Number
+      const rowCount = rowDefs.length;
       const partGroupsMap = {};
       lines.forEach(l => {
         const pKey = getPartGroupKey(l);
@@ -1755,8 +1837,7 @@
 
       let tbodyHtml = '';
 
-      Object.values(partGroupsMap).forEach(partLines => {
-        // Track combined day-by-day totals across all cells of this Part Number
+      Object.entries(partGroupsMap).forEach(([pKey, partLines]) => {
         const partDayTotals = {};
         rowDefs.forEach(r => { partDayTotals[r.key] = Array(daysInMonth + 1).fill(0); });
         let partTillDateCastPlan = 0, partTillDateProdPlan = 0, partTillDateDispPlan = 0;
@@ -1767,7 +1848,6 @@
           const cellLabel = (l.cellNo && l.cellNo !== 'Not Applicable') ? l.cellNo : '-';
           const isCommon = l.commonCast && l.commonCast !== 'Not Applicable';
 
-          // Pre-calculate metrics per day for this cell
           const cellMetrics = {};
           rowDefs.forEach(r => { cellMetrics[r.key] = Array(daysInMonth + 1).fill(0); });
           let tillDateCastPlan = 0, tillDateProdPlan = 0, tillDateDispPlan = 0;
@@ -1777,10 +1857,11 @@
             const isTuesday = new Date(year, month - 1, d).getDay() === 2;
             const dayEntries = entries.filter(e => e.date === dateStr && isEntryForLine(e, l));
 
+            const cPlan = (cellPlan && !isTuesday) ? cellPlan.dailyCastingReq : 0;
             const cVal = dayEntries.reduce((s, e) => s + (e.incoming || 0), 0);
             const pPlan = (cellPlan && !isTuesday) ? cellPlan.dailyProdTarget : 0;
-            const cPlan = (cellPlan && !isTuesday) ? cellPlan.dailyCastingReq : 0;
             const pAct = dayEntries.reduce((s, e) => s + (e.prodQty || 0), 0);
+            const pkAct = dayEntries.reduce((s, e) => s + (e.packedQty || 0), 0);
             const lHrs = parseFloat((dayEntries.reduce((s, e) => s + (e.totalLossMin || 0), 0) / 60).toFixed(1));
             const mRej = dayEntries.reduce((s, e) => s + (e.machRej || 0), 0);
             const fRej = dayEntries.reduce((s, e) => s + (e.fdyRej || 0), 0);
@@ -1788,9 +1869,11 @@
             const dPlan = (cellPlan && !isTuesday) ? cellPlan.dailyDispatchTarget : 0;
             const dAct = dayEntries.reduce((s, e) => s + (e.dispQty || 0), 0);
 
+            cellMetrics.castPlan[d] = cPlan;
             cellMetrics.casting[d] = cVal;
             cellMetrics.prodPlan[d] = pPlan;
             cellMetrics.actProd[d] = pAct;
+            cellMetrics.packed[d] = pkAct;
             cellMetrics.lossHrs[d] = lHrs;
             cellMetrics.machRej[d] = mRej;
             cellMetrics.fdyRej[d] = fRej;
@@ -1822,23 +1905,35 @@
             for (let d = 1; d <= daysInMonth; d++) {
               const dateStr = `${monthStr}-${String(d).padStart(2, '0')}`;
               const isTuesday = new Date(year, month - 1, d).getDay() === 2;
+              const isToday = dateStr === todayStr;
               const numVal = cellMetrics[rDef.key][d];
               rowSum += numVal;
 
+              const isPlanRow = (rDef.key === 'castPlan' || rDef.key === 'prodPlan' || rDef.key === 'dispPlan');
               let dispVal = '';
-              if ((rDef.key === 'prodPlan' || rDef.key === 'dispPlan') && isTuesday) {
+              if (isPlanRow && isTuesday) {
                 dispVal = 'OFF';
               } else if (numVal > 0) {
                 dispVal = rDef.key === 'lossHrs' ? numVal.toFixed(1) : numVal;
               }
 
-              const clickable = numVal > 0 && rDef.key !== 'prodPlan' && rDef.key !== 'dispPlan';
-              cellsHtml += `<td ${clickable ? `onclick="openMatrixDayModal('${key}', '${dateStr}')" title="Edit/Delete करण्यासाठी क्लिक करा"` : ''} class="p-1.5 border border-slate-300 text-center ${clickable ? 'cursor-pointer hover:bg-amber-100 underline decoration-dotted' : ''} ${isTuesday && dispVal === 'OFF' ? 'bg-slate-200 text-slate-500 text-[9px]' : ''}">${dispVal}</td>`;
+              let clickAttr = '';
+              if (numVal > 0 && rDef.key === 'lossHrs') {
+                clickAttr = `onclick="viewDayLossesForCell('${key}', '${dateStr}')" title="लॉसेसचे सविस्तर कारण पाहण्यासाठी क्लिक करा"`;
+              } else if (numVal > 0 && !isPlanRow) {
+                clickAttr = `onclick="openMatrixDayModal('${key}', '${dateStr}')" title="Edit/Delete करण्यासाठी क्लिक करा"`;
+              }
+
+              const todayHighlightClass = isToday ? 'bg-amber-100/80 font-extrabold border-x-2 border-x-amber-400' : '';
+              const offClass = (isTuesday && dispVal === 'OFF') ? 'bg-slate-200 text-slate-500 text-[9px]' : '';
+
+              cellsHtml += `<td ${clickAttr} class="p-1.5 border border-slate-300 text-center ${clickAttr ? 'cursor-pointer hover:bg-amber-200 underline decoration-dotted' : ''} ${todayHighlightClass} ${offClass}">${dispVal}</td>`;
             }
 
             const totalFormatted = rDef.key === 'lossHrs' ? rowSum.toFixed(1) : Math.round(rowSum);
+            const totalClickAttr = (rDef.key === 'lossHrs' && rowSum > 0)
+              ? `onclick="viewMonthLossesForCell('${key}', '${monthStr}')" title="महिन्याचे सर्व Losses तपशील पहा"` : '';
 
-            // Plan vs Actual Summary column text
             let summaryText = '-';
             if (rDef.key === 'casting') summaryText = `Plan: ${tillDateCastPlan} | Act: ${sumCast}`;
             if (rDef.key === 'actProd') summaryText = `Plan: ${tillDateProdPlan} | Act: ${sumProd}`;
@@ -1847,22 +1942,22 @@
             tbodyHtml += `
               <tr class="${rDef.bg}">
                 ${rIdx === 0 ? `
-                  <td rowspan="9" class="p-2 border border-slate-300 align-top font-extrabold sticky-col-1 bg-white">
+                  <td rowspan="${rowCount}" class="p-2 border border-slate-300 align-top font-extrabold sticky-col-1 bg-white">
                     ${l.name} (${l.partNo})
                     ${isCommon ? `<br><span class="inline-block mt-1 px-1.5 py-0.5 bg-purple-100 text-purple-900 rounded text-[9px]">🔗 ${l.commonCast}</span>` : ''}
                   </td>
-                  <td rowspan="9" class="p-2 border border-slate-300 align-top text-center font-bold sticky-col-2 bg-white">${cellLabel}</td>
+                  <td rowspan="${rowCount}" class="p-2 border border-slate-300 align-top text-center font-bold sticky-col-2 bg-white">${cellLabel}</td>
                 ` : ''}
                 <td class="p-1.5 border border-slate-300 font-bold text-slate-700 sticky-col-3 bg-inherit">${rDef.label}</td>
                 ${cellsHtml}
-                <td class="p-1.5 border border-slate-300 text-center font-extrabold bg-amber-50/70">${totalFormatted}</td>
+                <td ${totalClickAttr} class="p-1.5 border border-slate-300 text-center font-extrabold bg-amber-50/70 ${totalClickAttr ? 'cursor-pointer hover:bg-rose-200 text-rose-800 underline' : ''}">${totalFormatted}</td>
                 <td class="p-1.5 border border-slate-300 text-center font-bold text-[10px] bg-blue-50/60 text-blue-950">${summaryText}</td>
               </tr>
             `;
           });
         });
 
-        // Add Combined 'Part Total' Row if this Part Number has 2 or more cells
+        // Combined 'Part Total' Row across all cells of this Part Number
         if (partLines.length > 1) {
           const pInfo = partLines[0];
           const pSumCast = partDayTotals.casting.reduce((a, b) => a + b, 0);
@@ -1872,16 +1967,19 @@
           rowDefs.forEach((rDef, rIdx) => {
             let pCellsHtml = '';
             let pRowSum = 0;
+            const isPlanRow = (rDef.key === 'castPlan' || rDef.key === 'prodPlan' || rDef.key === 'dispPlan');
 
             for (let d = 1; d <= daysInMonth; d++) {
+              const dateStr = `${monthStr}-${String(d).padStart(2, '0')}`;
               const isTuesday = new Date(year, month - 1, d).getDay() === 2;
+              const isToday = dateStr === todayStr;
               const val = partDayTotals[rDef.key][d];
               pRowSum += val;
               let str = '';
-              if ((rDef.key === 'prodPlan' || rDef.key === 'dispPlan') && isTuesday) str = 'OFF';
+              if (isPlanRow && isTuesday) str = 'OFF';
               else if (val > 0) str = rDef.key === 'lossHrs' ? val.toFixed(1) : Math.round(val);
 
-              pCellsHtml += `<td class="p-1.5 border border-indigo-300 text-center font-extrabold text-indigo-950 bg-indigo-50/70">${str}</td>`;
+              pCellsHtml += `<td class="p-1.5 border border-indigo-300 text-center font-extrabold text-indigo-950 ${isToday ? 'bg-amber-200/80 border-x-2 border-x-amber-500' : 'bg-indigo-50/70'}">${str}</td>`;
             }
 
             let pSummaryText = '-';
@@ -1889,17 +1987,20 @@
             if (rDef.key === 'actProd') pSummaryText = `Plan: ${partTillDateProdPlan} | Act: ${pSumProd}`;
             if (rDef.key === 'actDisp') pSummaryText = `Plan: ${partTillDateDispPlan} | Act: ${pSumDisp}`;
 
+            const pTotalClick = (rDef.key === 'lossHrs' && pRowSum > 0)
+              ? `onclick="viewMonthLossesForPartGroup('${pKey}', '${monthStr}')" title="सर्व Cells चे एकत्रित Losses पहा"` : '';
+
             tbodyHtml += `
               <tr class="bg-indigo-100/80">
                 ${rIdx === 0 ? `
-                  <td rowspan="9" class="p-2 border border-indigo-400 align-top font-extrabold sticky-col-1 bg-indigo-100 text-indigo-950">
+                  <td rowspan="${rowCount}" class="p-2 border border-indigo-400 align-top font-extrabold sticky-col-1 bg-indigo-100 text-indigo-950">
                     PART TOTAL<br><span class="text-[10px]">${pInfo.name} (${pInfo.partNo})</span>
                   </td>
-                  <td rowspan="9" class="p-2 border border-indigo-400 align-top text-center font-extrabold sticky-col-2 bg-indigo-100 text-indigo-900">ALL CELLS</td>
+                  <td rowspan="${rowCount}" class="p-2 border border-indigo-400 align-top text-center font-extrabold sticky-col-2 bg-indigo-100 text-indigo-900">ALL CELLS</td>
                 ` : ''}
                 <td class="p-1.5 border border-indigo-300 font-extrabold text-indigo-950 sticky-col-3 bg-indigo-100">${rDef.label}</td>
                 ${pCellsHtml}
-                <td class="p-1.5 border border-indigo-400 text-center font-extrabold bg-amber-200 text-slate-900">${rDef.key === 'lossHrs' ? pRowSum.toFixed(1) : Math.round(pRowSum)}</td>
+                <td ${pTotalClick} class="p-1.5 border border-indigo-400 text-center font-extrabold bg-amber-200 text-slate-900 ${pTotalClick ? 'cursor-pointer hover:bg-rose-300 underline' : ''}">${rDef.key === 'lossHrs' ? pRowSum.toFixed(1) : Math.round(pRowSum)}</td>
                 <td class="p-1.5 border border-indigo-400 text-center font-extrabold text-[10px] bg-blue-200 text-blue-950">${pSummaryText}</td>
               </tr>
             `;
@@ -1918,7 +2019,7 @@
     }
 
     // ==========================================
-    // DASHBOARD & SHIFT LOG RENDERING
+    // DASHBOARD (WITH PACKED FG, UNPACKED WIP & 'TOTAL' BAR CHARTS)
     // ==========================================
     function resetCeoFilters() {
       ['ceo-f-cust', 'ceo-f-plant', 'ceo-f-line', 'ceo-f-sup', 'ceo-f-head'].forEach(id => document.getElementById(id).value = 'ALL');
@@ -1947,6 +2048,7 @@
 
       const totalIncoming = lineEntries.reduce((s, e) => s + (e.incoming || 0), 0);
       const totalProd = lineEntries.reduce((s, e) => s + (e.prodQty || 0), 0);
+      const totalPacked = lineEntries.reduce((s, e) => s + (e.packedQty || 0), 0);
       const totalDisp = lineEntries.reduce((s, e) => s + (e.dispQty || 0), 0);
       const totalMachRej = lineEntries.reduce((s, e) => s + (e.machRej || 0), 0);
       const totalFdyRej = lineEntries.reduce((s, e) => s + (e.fdyRej || 0), 0);
@@ -1954,14 +2056,23 @@
 
       const initCasting = cellPlan ? cellPlan.initCasting : 0;
       const initFG = cellPlan ? cellPlan.initFG : 0;
+      const initWIP = cellPlan ? cellPlan.initWIP : 0;
       const sched = cellPlan ? cellPlan.sched : 0;
 
+      // Casting Balance = Opening Casting + Incoming - Total Production
       const currentCastingBal = (initCasting + totalIncoming) - totalProd;
-      const currentFGBal = (initFG + totalProd - totalMachRej - totalFdyRej - totalHold) - totalDisp;
+
+      // WIP Stock = Opening WIP + Good Production (Prod - Rej - Hold) - Packed Material
+      const goodProd = Math.max(0, totalProd - totalMachRej - totalFdyRej - totalHold);
+      const currentWIPBal = Math.max(0, (initWIP + goodProd) - totalPacked);
+
+      // FG Stock = Opening Packed FG + Packed Material - Dispatched
+      const currentFGBal = (initFG + totalPacked) - totalDisp;
 
       return {
-        cellPlan, sched, totalProd, totalDisp, totalMachRej, totalFdyRej, totalHold,
-        currentCastingBal, currentFGBal,
+        cellPlan, sched, totalIncoming, totalProd, totalPacked, totalDisp,
+        totalMachRej, totalFdyRej, totalHold,
+        currentCastingBal, currentWIPBal, currentFGBal,
         castingShort: cellPlan ? currentCastingBal < (cellPlan.dailyCastingReq * 2) : false
       };
     }
@@ -1989,8 +2100,9 @@
         rejRs += (st.totalMachRej + st.totalFdyRej) * l.rate;
 
         const partKey = `${l.name} (${l.partNo})`;
-        if (!combinedFGMap[partKey]) combinedFGMap[partKey] = { fg: 0, cells: [] };
+        if (!combinedFGMap[partKey]) combinedFGMap[partKey] = { fg: 0, wip: 0, cells: [] };
         combinedFGMap[partKey].fg += st.currentFGBal;
+        combinedFGMap[partKey].wip += st.currentWIPBal;
         if (l.cellNo && l.cellNo !== 'Not Applicable') combinedFGMap[partKey].cells.push(l.cellNo);
 
         const lineLossMin = entries.filter(e => isEntryForLine(e, l)).reduce((s, e) => s + (e.totalLossMin || 0), 0);
@@ -2012,10 +2124,11 @@
               </div>
               <span class="text-[10px] bg-white px-2 py-0.5 rounded border font-bold">CT: ${l.cycleTime}s</span>
             </div>
-            <div class="grid grid-cols-3 gap-1 text-[11px] pt-1">
+            <div class="grid grid-cols-4 gap-1 text-[11px] pt-1">
               <div>Disp: <b>${st.totalDisp}/${st.sched}</b></div>
               <div>Cast Bal: <b class="${st.castingShort ? 'text-rose-600' : 'text-emerald-700'}">${st.currentCastingBal}</b></div>
-              <div>Cell FG: <b>${st.currentFGBal}</b></div>
+              <div>WIP: <b class="text-amber-700">${st.currentWIPBal}</b></div>
+              <div>Packed FG: <b class="text-indigo-800">${st.currentFGBal}</b></div>
             </div>
           </div>
         `;
@@ -2024,8 +2137,11 @@
       document.getElementById('combined-fg-cards').innerHTML = Object.entries(combinedFGMap).map(([pName, info]) => `
         <div class="p-2.5 bg-indigo-50/70 border border-indigo-200 rounded-xl">
           <p class="font-extrabold text-indigo-950 truncate">${pName}</p>
-          <p class="text-base font-extrabold text-emerald-700 mt-0.5">${info.fg} नग FG</p>
-          <p class="text-[10px] text-slate-500">${info.cells.length > 0 ? 'Cells: ' + info.cells.join(', ') : 'Single Line'}</p>
+          <div class="flex justify-between items-baseline mt-1">
+            <span class="text-sm font-extrabold text-emerald-700">FG (Packed): ${info.fg}</span>
+            <span class="text-xs font-extrabold text-amber-700">WIP: ${info.wip}</span>
+          </div>
+          <p class="text-[10px] text-slate-500 mt-0.5">${info.cells.length > 0 ? 'Cells: ' + info.cells.join(', ') : 'Single Line'}</p>
         </div>
       `).join('') || '<p class="text-slate-500">माहिती उपलब्ध नाही.</p>';
 
@@ -2044,7 +2160,7 @@
         return `
           <div class="p-3 bg-slate-50 border rounded-xl">
             <p class="font-extrabold">${g.name} (${g.partNo}) | Cells: ${g.lines.length} | Total Cap: ${g.totalCapacity} | Schedule: ${p.sched}</p>
-            <p class="text-[11px] text-slate-600">Combined FG: <b>${p.fg}</b> | WIP: <b>${p.wip}</b> | Casting: <b>${p.casting}</b> | Rej Trend: <b>${p.rejPct}%</b> | Daily Prod: <b>${m.dailyProdTarget}</b> | Daily Disp: <b>${m.dailyDispatchTarget}</b></p>
+            <p class="text-[11px] text-slate-600">Opening Packed FG: <b>${p.fg}</b> | WIP: <b>${p.wip}</b> | Casting: <b>${p.casting}</b> | Rej Trend: <b>${p.rejPct}%</b> | Daily Prod: <b>${m.dailyProdTarget}</b> | Daily Disp: <b>${m.dailyDispatchTarget}</b></p>
           </div>
         `;
       }).join('') || '<p class="text-slate-500">अजून कोणताही मासिक प्लॅन सेव्ह केलेला नाही.</p>';
@@ -2052,50 +2168,55 @@
       renderMatrixTable();
       renderShopTable();
       renderMasterLists();
-      renderDayWiseCharts(filteredLines, filteredEntries);
+      renderCEOChartsWithTotal(filteredLines, filteredEntries);
     }
 
-    function renderDayWiseCharts(filteredLines, filteredEntries) {
+    function renderCEOChartsWithTotal(filteredLines, filteredEntries) {
       const dates = [...new Set(filteredEntries.map(e => e.date))].sort();
-      let dailyDispPlan = 0, dailyProdPlan = 0;
+      let dailyCastPlan = 0, dailyProdPlan = 0, dailyDispPlan = 0;
+
       filteredLines.forEach(l => {
         const cp = getCellPlanShare(l);
         if (cp) {
-          dailyDispPlan += cp.dailyDispatchTarget;
+          dailyCastPlan += cp.dailyCastingReq;
           dailyProdPlan += cp.dailyProdTarget;
+          dailyDispPlan += cp.dailyDispatchTarget;
         }
       });
 
-      const dispActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.dispQty || 0), 0));
+      const castActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.incoming || 0), 0));
       const prodActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.prodQty || 0), 0));
+      const dispActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.dispQty || 0), 0));
       const machRejActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.machRej || 0), 0));
       const fdyRejActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.fdyRej || 0), 0));
-      const lossActual = dates.map(d => filteredEntries.filter(e => e.date === d).reduce((s, e) => s + (e.totalLossMin || 0), 0));
 
-      drawTrendChart('disp', 'chart-day-dispatch', dates, 'Dispatch Plan', dates.map(() => dailyDispPlan), 'Actual Dispatch', dispActual, '#059669');
-      drawTrendChart('prod', 'chart-day-prod', dates, 'Prod. Plan', dates.map(() => dailyProdPlan), 'Actual Prod.', prodActual, '#2563eb');
-      drawBarCompareChart('rej', 'chart-day-rej', dates, 'Machining Rej', machRejActual, '#e11d48', 'Foundry Rej', fdyRejActual, '#d97706');
-      drawSingleChart('loss', 'chart-day-loss', dates, 'Loss (Minutes)', lossActual, '#e11d48');
+      const labelsWithTotal = [...dates, 'TOTAL'];
+
+      // 1. Casting Plan vs Actual + Total
+      const castPlanSeries = [...dates.map(() => dailyCastPlan), dailyCastPlan * dates.length];
+      const castActSeries = [...castActual, castActual.reduce((a, b) => a + b, 0)];
+      drawCompareBarChart('cast', 'chart-day-casting', labelsWithTotal, 'Casting Plan', castPlanSeries, '#cbd5e1', 'Actual Received', castActSeries, '#7e22ce');
+
+      // 2. Production Plan vs Actual + Total
+      const prodPlanSeries = [...dates.map(() => dailyProdPlan), dailyProdPlan * dates.length];
+      const prodActSeries = [...prodActual, prodActual.reduce((a, b) => a + b, 0)];
+      drawCompareBarChart('prod', 'chart-day-prod', labelsWithTotal, 'Prod. Plan', prodPlanSeries, '#cbd5e1', 'Actual Prod.', prodActSeries, '#2563eb');
+
+      // 3. Dispatch Plan vs Actual + Total
+      const dispPlanSeries = [...dates.map(() => dailyDispPlan), dailyDispPlan * dates.length];
+      const dispActSeries = [...dispActual, dispActual.reduce((a, b) => a + b, 0)];
+      drawCompareBarChart('disp', 'chart-day-dispatch', labelsWithTotal, 'Dispatch Plan', dispPlanSeries, '#cbd5e1', 'Actual Dispatch', dispActSeries, '#059669');
+
+      // 4. Separate Machining Rejection Trend + Total
+      const machRejSeries = [...machRejActual, machRejActual.reduce((a, b) => a + b, 0)];
+      drawSingleBarChart('machRej', 'chart-day-mach-rej', labelsWithTotal, 'Machining Rej (Qty)', machRejSeries, '#e11d48');
+
+      // 5. Separate Foundry Rejection Trend + Total
+      const fdyRejSeries = [...fdyRejActual, fdyRejActual.reduce((a, b) => a + b, 0)];
+      drawSingleBarChart('fdyRej', 'chart-day-fdy-rej', labelsWithTotal, 'Foundry Rej (Qty)', fdyRejSeries, '#d97706');
     }
 
-    function drawTrendChart(key, canvasId, labels, planLabel, planData, actLabel, actData, color) {
-      const ctx = document.getElementById(canvasId);
-      if (!ctx) return;
-      if (charts[key]) charts[key].destroy();
-      charts[key] = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels,
-          datasets: [
-            { label: planLabel, data: planData, borderColor: '#94a3b8', borderDash: [5, 5], tension: 0.2, fill: false },
-            { label: actLabel, data: actData, borderColor: color, backgroundColor: color, tension: 0.3, fill: false }
-          ]
-        },
-        options: { responsive: true, plugins: { legend: { labels: { font: { size: 10 } } } } }
-      });
-    }
-
-    function drawBarCompareChart(key, canvasId, labels, l1, d1, c1, l2, d2, c2) {
+    function drawCompareBarChart(key, canvasId, labels, l1, d1, c1, l2, d2, c2) {
       const ctx = document.getElementById(canvasId);
       if (!ctx) return;
       if (charts[key]) charts[key].destroy();
@@ -2112,7 +2233,7 @@
       });
     }
 
-    function drawSingleChart(key, canvasId, labels, label, data, color) {
+    function drawSingleBarChart(key, canvasId, labels, label, data, color) {
       const ctx = document.getElementById(canvasId);
       if (!ctx) return;
       if (charts[key]) charts[key].destroy();
@@ -2145,7 +2266,7 @@
             <td class="p-2.5 font-bold">${e.date}<br><span class="text-[10px] text-slate-400">${e.shift} (${e.type})</span></td>
             <td class="p-2.5 font-bold">${e.line} (${e.partNo || ''}) ${cellBadge}<br><span class="text-[10px] text-slate-500">${e.customer || ''} | ${e.plant || ''}</span></td>
             <td class="p-2.5 text-[11px]">Sup: <b>${e.submittedBy}</b><br>Head: <b>${targetHead}</b></td>
-            <td class="p-2.5">Cast: <b>${e.incoming}</b> | Prod: <b>${e.prodQty}</b> | Disp: <b class="text-emerald-700">${e.dispQty}</b></td>
+            <td class="p-2.5">Cast: <b>${e.incoming}</b> | Prod: <b>${e.prodQty}</b> | Pack: <b class="text-indigo-700">${e.packedQty || 0}</b> | Disp: <b class="text-emerald-700">${e.dispQty}</b></td>
             <td class="p-2.5 text-[11px]">Loss: <b>${lossHrs}h</b> | Mach: <b class="text-rose-600">${e.machRej || 0}</b> | Fdy: <b class="text-orange-600">${e.fdyRej || 0}</b> | Hold: <b class="text-purple-700">${e.holdQty || 0}</b></td>
             <td class="p-2.5">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${statusColor}">${e.status}</span>
@@ -2191,7 +2312,7 @@
           const headName = e.type === 'PROD' ? e.prodHead : e.qualHead;
           const cellTag = (e.cellNo && e.cellNo !== 'Not Applicable') ? `[${e.cellNo}]` : '';
           const summary = e.type === 'PROD'
-            ? `Cast: ${e.incoming} | Prod: ${e.prodQty} | Disp: ${e.dispQty} | Loss: ${e.totalLossMin}m`
+            ? `Cast: ${e.incoming} | Prod: ${e.prodQty} | Packed: ${e.packedQty || 0} | Disp: ${e.dispQty} | Loss: ${e.totalLossMin}m`
             : `Mach Rej: ${e.machRej || 0} | Fdy Rej: ${e.fdyRej || 0} | Hold: ${e.holdQty || 0}`;
 
           return `
