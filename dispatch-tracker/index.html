@@ -1109,9 +1109,12 @@
       const lineObj = masterLines.find(l => getLineKey(l) === key);
       const incInput = document.getElementById('prod-incoming');
       const incLabel = document.getElementById('prod-incoming-label');
+      const packInput = document.getElementById('prod-packed');
+      const dispInput = document.getElementById('prod-dispatch');
 
       if (!lineObj) return;
 
+      // 1. Common Casting Auto-Lock
       const existingAutoCast = entries.find(e =>
         e.type === 'PROD' &&
         e.lineKey === key &&
@@ -1130,6 +1133,38 @@
         incInput.classList.remove('bg-purple-100', 'text-purple-950', 'border-purple-400');
         incLabel.textContent = `आलेले Casting`;
       }
+
+      // 2. Part-level Packed FG & Dispatch Lock (एकाच Part च्या दुसऱ्या लाईनवर दुबार एन्ट्री होऊ नये म्हणून)
+      const partKey = getPartGroupKey(lineObj);
+      const otherLineUpdatedPackOrDisp = entries.find(e =>
+        e.type === 'PROD' &&
+        e.date === dateStr &&
+        e.shift === shiftStr &&
+        e.lineKey !== key &&
+        getPartGroupKey({ partNo: e.partNo, name: e.line }) === partKey &&
+        ((e.packedQty || 0) > 0 || (e.dispQty || 0) > 0)
+      );
+
+      if (otherLineUpdatedPackOrDisp) {
+        packInput.value = 0;
+        packInput.readOnly = true;
+        packInput.classList.add('bg-slate-200', 'text-slate-500');
+        packInput.title = `${otherLineUpdatedPackOrDisp.line} वर आधीच अपडेट झाले आहे`;
+
+        dispInput.value = 0;
+        dispInput.readOnly = true;
+        dispInput.classList.add('bg-slate-200', 'text-slate-500');
+        dispInput.title = `${otherLineUpdatedPackOrDisp.line} वर आधीच अपडेट झाले आहे`;
+      } else {
+        packInput.readOnly = false;
+        packInput.classList.remove('bg-slate-200', 'text-slate-500');
+        packInput.title = '';
+
+        dispInput.readOnly = false;
+        dispInput.classList.remove('bg-slate-200', 'text-slate-500');
+        dispInput.title = '';
+      }
+
       previewCastingDivision();
     }
 
@@ -1596,6 +1631,8 @@
         document.getElementById('prod-shift').value = e.shift;
         document.getElementById('prod-line').value = e.lineKey || e.line;
         document.getElementById('prod-incoming').readOnly = false;
+        document.getElementById('prod-packed').readOnly = false;
+        document.getElementById('prod-dispatch').readOnly = false;
         document.getElementById('prod-incoming').value = e.incoming;
         document.getElementById('prod-qty').value = e.prodQty;
         document.getElementById('prod-packed').value = e.packedQty || 0;
@@ -1812,22 +1849,21 @@
         </tr>
       `;
 
-      // 11 Parameters including Casting Plan, Casting Received & Packed Material
-      const rowDefs = [
+      // सर्व ११ पॅरामीटर्स (Packed व Dispatch फक्त Multi-line असल्यास शेवटच्या Part Total मध्ये दिसतील)
+      const allRowDefs = [
         { key: 'castPlan', label: 'Casting Plan', bg: 'bg-blue-50/20' },
         { key: 'casting', label: 'Casting Received', bg: 'bg-blue-50/50 font-bold' },
         { key: 'prodPlan', label: 'Production plan', bg: 'bg-white' },
         { key: 'actProd', label: 'Actual Production', bg: 'bg-emerald-50/40 font-bold' },
-        { key: 'packed', label: 'Packed Material (FG)', bg: 'bg-indigo-50/50 font-bold' },
         { key: 'lossHrs', label: 'Loss (Hrs)', bg: 'bg-white' },
         { key: 'machRej', label: 'Mach Rej.', bg: 'bg-rose-50/30' },
         { key: 'fdyRej', label: 'Fdy. Rej', bg: 'bg-orange-50/30' },
         { key: 'hold', label: 'Hold', bg: 'bg-purple-50/30' },
-        { key: 'dispPlan', label: 'Dispatch Plan', bg: 'bg-white' },
-        { key: 'actDisp', label: 'Actual Dispatch', bg: 'bg-emerald-50/60 font-bold' }
+        { key: 'packed', label: 'Packed Material (FG)', bg: 'bg-indigo-50/50 font-bold', partLevelOnly: true },
+        { key: 'dispPlan', label: 'Dispatch Plan', bg: 'bg-white', partLevelOnly: true },
+        { key: 'actDisp', label: 'Actual Dispatch', bg: 'bg-emerald-50/60 font-bold', partLevelOnly: true }
       ];
 
-      const rowCount = rowDefs.length;
       const partGroupsMap = {};
       lines.forEach(l => {
         const pKey = getPartGroupKey(l);
@@ -1838,8 +1874,12 @@
       let tbodyHtml = '';
 
       Object.entries(partGroupsMap).forEach(([pKey, partLines]) => {
+        const isMultiLine = partLines.length > 1;
+        // Multi-line असेल तर स्वतंत्र लाईनसाठी फक्त 8 लाईन-स्पेसिफिक पॅरामीटर्स
+        const lineRowDefs = isMultiLine ? allRowDefs.filter(r => !r.partLevelOnly) : allRowDefs;
+
         const partDayTotals = {};
-        rowDefs.forEach(r => { partDayTotals[r.key] = Array(daysInMonth + 1).fill(0); });
+        allRowDefs.forEach(r => { partDayTotals[r.key] = Array(daysInMonth + 1).fill(0); });
         let partTillDateCastPlan = 0, partTillDateProdPlan = 0, partTillDateDispPlan = 0;
 
         partLines.forEach(l => {
@@ -1849,7 +1889,7 @@
           const isCommon = l.commonCast && l.commonCast !== 'Not Applicable';
 
           const cellMetrics = {};
-          rowDefs.forEach(r => { cellMetrics[r.key] = Array(daysInMonth + 1).fill(0); });
+          allRowDefs.forEach(r => { cellMetrics[r.key] = Array(daysInMonth + 1).fill(0); });
           let tillDateCastPlan = 0, tillDateProdPlan = 0, tillDateDispPlan = 0;
 
           for (let d = 1; d <= daysInMonth; d++) {
@@ -1881,7 +1921,7 @@
             cellMetrics.dispPlan[d] = dPlan;
             cellMetrics.actDisp[d] = dAct;
 
-            rowDefs.forEach(r => { partDayTotals[r.key][d] += cellMetrics[r.key][d]; });
+            allRowDefs.forEach(r => { partDayTotals[r.key][d] += cellMetrics[r.key][d]; });
 
             if (dateStr <= todayStr) {
               tillDateCastPlan += cPlan;
@@ -1898,7 +1938,7 @@
           const sumProd = cellMetrics.actProd.reduce((a, b) => a + b, 0);
           const sumDisp = cellMetrics.actDisp.reduce((a, b) => a + b, 0);
 
-          rowDefs.forEach((rDef, rIdx) => {
+          lineRowDefs.forEach((rDef, rIdx) => {
             let cellsHtml = '';
             let rowSum = 0;
 
@@ -1911,11 +1951,8 @@
 
               const isPlanRow = (rDef.key === 'castPlan' || rDef.key === 'prodPlan' || rDef.key === 'dispPlan');
               let dispVal = '';
-              if (isPlanRow && isTuesday) {
-                dispVal = 'OFF';
-              } else if (numVal > 0) {
-                dispVal = rDef.key === 'lossHrs' ? numVal.toFixed(1) : numVal;
-              }
+              if (isPlanRow && isTuesday) dispVal = 'OFF';
+              else if (numVal > 0) dispVal = rDef.key === 'lossHrs' ? numVal.toFixed(1) : numVal;
 
               let clickAttr = '';
               if (numVal > 0 && rDef.key === 'lossHrs') {
@@ -1942,11 +1979,11 @@
             tbodyHtml += `
               <tr class="${rDef.bg}">
                 ${rIdx === 0 ? `
-                  <td rowspan="${rowCount}" class="p-2 border border-slate-300 align-top font-extrabold sticky-col-1 bg-white">
+                  <td rowspan="${lineRowDefs.length}" class="p-2 border border-slate-300 align-top font-extrabold sticky-col-1 bg-white">
                     ${l.name} (${l.partNo})
                     ${isCommon ? `<br><span class="inline-block mt-1 px-1.5 py-0.5 bg-purple-100 text-purple-900 rounded text-[9px]">🔗 ${l.commonCast}</span>` : ''}
                   </td>
-                  <td rowspan="${rowCount}" class="p-2 border border-slate-300 align-top text-center font-bold sticky-col-2 bg-white">${cellLabel}</td>
+                  <td rowspan="${lineRowDefs.length}" class="p-2 border border-slate-300 align-top text-center font-bold sticky-col-2 bg-white">${cellLabel}</td>
                 ` : ''}
                 <td class="p-1.5 border border-slate-300 font-bold text-slate-700 sticky-col-3 bg-inherit">${rDef.label}</td>
                 ${cellsHtml}
@@ -1957,14 +1994,14 @@
           });
         });
 
-        // Combined 'Part Total' Row across all cells of this Part Number
-        if (partLines.length > 1) {
+        // Multi-Line Part असल्यास सर्वात शेवटी PART TOTAL (येथे Packed FG व Dispatch Plan vs Actual एकत्रित ट्रॅक होतील)
+        if (isMultiLine) {
           const pInfo = partLines[0];
           const pSumCast = partDayTotals.casting.reduce((a, b) => a + b, 0);
           const pSumProd = partDayTotals.actProd.reduce((a, b) => a + b, 0);
           const pSumDisp = partDayTotals.actDisp.reduce((a, b) => a + b, 0);
 
-          rowDefs.forEach((rDef, rIdx) => {
+          allRowDefs.forEach((rDef, rIdx) => {
             let pCellsHtml = '';
             let pRowSum = 0;
             const isPlanRow = (rDef.key === 'castPlan' || rDef.key === 'prodPlan' || rDef.key === 'dispPlan');
@@ -1993,10 +2030,10 @@
             tbodyHtml += `
               <tr class="bg-indigo-100/80">
                 ${rIdx === 0 ? `
-                  <td rowspan="${rowCount}" class="p-2 border border-indigo-400 align-top font-extrabold sticky-col-1 bg-indigo-100 text-indigo-950">
+                  <td rowspan="${allRowDefs.length}" class="p-2 border border-indigo-400 align-top font-extrabold sticky-col-1 bg-indigo-100 text-indigo-950">
                     PART TOTAL<br><span class="text-[10px]">${pInfo.name} (${pInfo.partNo})</span>
                   </td>
-                  <td rowspan="${rowCount}" class="p-2 border border-indigo-400 align-top text-center font-extrabold sticky-col-2 bg-indigo-100 text-indigo-900">ALL CELLS</td>
+                  <td rowspan="${allRowDefs.length}" class="p-2 border border-indigo-400 align-top text-center font-extrabold sticky-col-2 bg-indigo-100 text-indigo-900">ALL CELLS</td>
                 ` : ''}
                 <td class="p-1.5 border border-indigo-300 font-extrabold text-indigo-950 sticky-col-3 bg-indigo-100">${rDef.label}</td>
                 ${pCellsHtml}
@@ -2010,7 +2047,6 @@
 
       document.getElementById('matrix-tbody').innerHTML = tbodyHtml || `<tr><td colspan="${daysInMonth + 5}" class="p-4 text-center text-slate-500">कोणताही डेटा उपलब्ध नाही.</td></tr>`;
     }
-
     function exportMatrixToExcel() {
       const table = document.getElementById('excel-matrix-table');
       const monthStr = document.getElementById('matrix-month').value || 'Report';
