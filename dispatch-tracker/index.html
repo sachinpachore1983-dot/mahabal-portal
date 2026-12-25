@@ -1009,18 +1009,6 @@
     }
 
     function previewPartPlanMath() {
-      const submitBtn = document.querySelector('#view-plant button[type="submit"]');
-      if (submitBtn) {
-        if (p) {
-          submitBtn.textContent = '🔒 प्लॅन लॉक आहे (अपडेटसाठी Admin Approval आवश्यक)';
-          submitBtn.classList.remove('bg-emerald-700', 'hover:bg-emerald-800');
-          submitBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
-        } else {
-          submitBtn.textContent = 'मासिक प्लॅन सेव्ह करा (सर्व Cells ला आपोआप विभागला जाईल)';
-          submitBtn.classList.add('bg-emerald-700', 'hover:bg-emerald-800');
-          submitBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
-        }
-      }
       const partKey = document.getElementById('plan-part').value;
       const group = getGroupedParts().find(g => g.partKey === partKey);
       const sched = parseInt(document.getElementById('plan-schedule').value) || 0;
@@ -1073,32 +1061,18 @@
         alert('फक्त Production Head किंवा Admin मासिक प्लॅन सेट करू शकतात!');
         return;
       }
-
       const partKey = document.getElementById('plan-part').value;
-      const existingPlan = partPlans[partKey];
-
-      // जर या महिन्याचा प्लॅन आधीच सेव्ह असेल, तर Admin पासवर्ड शिवाय बदलता येणार नाही
-      if (existingPlan) {
-        const pwd = prompt('हा मासिक प्लॅन आधीच सेव्ह (Locked) आहे.\nअपडेट करण्यासाठी Admin Approval पासवर्ड टाका (ADMIN@2026):');
-        if (pwd !== 'ADMIN@2026') {
-          alert('चुकीचा पासवर्ड! Admin मंजुरीशिवाय प्लॅन बदलता येणार नाही.');
-          return;
-        }
-      }
-
       partPlans[partKey] = {
         sched: parseInt(document.getElementById('plan-schedule').value),
         days: parseInt(document.getElementById('plan-days').value),
         fg: parseInt(document.getElementById('plan-fg').value),
         wip: parseInt(document.getElementById('plan-wip').value),
         casting: parseInt(document.getElementById('plan-casting').value),
-        rejPct: parseFloat(document.getElementById('plan-rej-pct').value),
-        locked: true,
-        savedAt: new Date().toISOString().slice(0, 10)
+        rejPct: parseFloat(document.getElementById('plan-rej-pct').value)
       };
       pushMasterToCloud();
       renderAll();
-      alert('मासिक प्लॅन यशस्वीरीत्या सेव्ह आणि लॉक झाला!');
+      alert('या पार्टचा (सर्व Cells सह) मासिक प्लॅन सेव्ह झाला!');
     }
 
     function getCellPlanShare(l) {
@@ -2196,7 +2170,7 @@
         `;
       });
 
-           document.getElementById('combined-fg-cards').innerHTML = Object.entries(combinedFGMap).map(([pName, info]) => `
+      document.getElementById('combined-fg-cards').innerHTML = Object.entries(combinedFGMap).map(([pName, info]) => `
         <div class="p-2.5 bg-indigo-50/70 border border-indigo-200 rounded-xl">
           <p class="font-extrabold text-indigo-950 truncate">${pName}</p>
           <div class="flex justify-between items-baseline mt-1">
@@ -2208,47 +2182,8 @@
       `).join('') || '<p class="text-slate-500">माहिती उपलब्ध नाही.</p>';
 
       document.getElementById('ceo-line-cards').innerHTML = lineCardsHtml || '<p class="text-slate-500">निवडलेल्या फिल्टरनुसार डेटा नाही.</p>';
-      // आजच्या तारखेपर्यंतचा (Till Date) Dispatch Plan व उर्वरित दिवसांची शक्यता (Green/Red)
-      const todayObj = new Date();
-      const curYear = todayObj.getFullYear();
-      const curMonth = todayObj.getMonth();
-      const todayDate = todayObj.getDate();
-      const daysInCurMonth = new Date(curYear, curMonth + 1, 0).getDate();
-
-      let passedWorkingDays = 0;
-      let remainingWorkingDays = 0;
-      for (let d = 1; d <= daysInCurMonth; d++) {
-        const isTuesday = new Date(curYear, curMonth, d).getDay() === 2;
-        if (!isTuesday) {
-          if (d <= todayDate) passedWorkingDays++;
-          else remainingWorkingDays++;
-        }
-      }
-
-      let tillDateDispPlan = 0;
-      let totalRemainingDailyCap = 0;
-      filteredLines.forEach(l => {
-        const cp = getCellPlanShare(l);
-        if (cp) tillDateDispPlan += cp.dailyDispatchTarget * passedWorkingDays;
-        const dCap = Math.floor(((22 * 3600) / (l.cycleTime || 60)) * 0.85);
-        totalRemainingDailyCap += dCap;
-      });
-
-      const remainingDispQty = Math.max(0, totalSched - totalDisp);
-      const reqPerDayRemaining = remainingWorkingDays > 0 ? Math.ceil(remainingDispQty / remainingWorkingDays) : remainingDispQty;
-      const canAchieve = (totalRemainingDailyCap * remainingWorkingDays) >= remainingDispQty;
-
-      const dispPctEl = document.getElementById('kpi-dispatch-pct');
-      const dispQtyEl = document.getElementById('kpi-dispatch-qty');
-
-      dispPctEl.textContent = (tillDateDispPlan > 0 ? Math.round((totalDisp / tillDateDispPlan) * 100) : 0) + '%';
-      dispPctEl.className = `text-xl font-extrabold mt-1 ${canAchieve ? 'text-emerald-700' : 'text-rose-600'}`;
-
-      dispQtyEl.innerHTML = `${totalDisp} / ${tillDateDispPlan} (आजपर्यंत)<br>
-        <span class="font-extrabold ${canAchieve ? 'text-emerald-700' : 'text-rose-600'}">
-          (उर्वरित: ${reqPerDayRemaining}/दिन | एकूण: ${remainingDispQty})
-        </span>`;
-      
+      document.getElementById('kpi-dispatch-pct').textContent = (totalSched ? Math.round((totalDisp / totalSched) * 100) : 0) + '%';
+      document.getElementById('kpi-dispatch-qty').textContent = `${totalDisp} / ${totalSched} नग`;
       document.getElementById('kpi-rej-loss-rs').textContent = `₹ ${rejRs.toLocaleString()}`;
       document.getElementById('kpi-total-loss-rs').textContent = `₹ ${(rejRs + prodLossRs).toLocaleString()}`;
       document.getElementById('kpi-rej-qty').textContent = `Mach: ${totalMachRej} | Fdy: ${totalFdyRej} | Hold: ${totalHold}`;
