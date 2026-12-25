@@ -1749,6 +1749,10 @@
         customer: document.getElementById('m-customer').value.trim(),
         plant: document.getElementById('m-plant').value.trim(),
         rate: parseInt(document.getElementById('m-rate').value),
+        lineType: document.getElementById('m-line-type').value || 'Dedicated',
+        commonLineGroup: document.getElementById('m-common-line-group').value.trim(),
+        changeoverMin: parseInt(document.getElementById('m-changeover-time').value) || 0,
+        totalPartsOnLine: parseInt(document.getElementById('m-total-parts').value) || 1,
         commonCast: commonName,
         prodSup: document.getElementById('m-prod-sup').value.trim(),
         prodSupPhone: document.getElementById('m-prod-sup-phone').value.trim(),
@@ -1769,6 +1773,8 @@
       document.getElementById('m-cell-select').value = 'Not Applicable';
       document.getElementById('m-common-select').value = 'Not Applicable';
       toggleCellNoInput();
+      document.getElementById('m-line-type').value = 'Dedicated';
+      toggleMasterLineType();
       toggleCommonCastingInput();
       pushMasterToCloud();
       refreshDropdowns();
@@ -1785,6 +1791,11 @@
       document.getElementById('m-customer').value = l.customer;
       document.getElementById('m-plant').value = l.plant;
       document.getElementById('m-rate').value = l.rate;
+      document.getElementById('m-line-type').value = l.lineType || 'Dedicated';
+      document.getElementById('m-common-line-group').value = l.commonLineGroup || '';
+      document.getElementById('m-changeover-time').value = l.changeoverMin || 0;
+      document.getElementById('m-total-parts').value = l.totalPartsOnLine || 1;
+      toggleMasterLineType();
 
       if (l.cellNo && l.cellNo !== 'Not Applicable') {
         document.getElementById('m-cell-select').value = 'Applicable';
