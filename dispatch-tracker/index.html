@@ -1209,22 +1209,12 @@
         wip: parseInt(document.getElementById('plan-wip').value),
         casting: parseInt(document.getElementById('plan-casting').value),
         rejPct: parseFloat(document.getElementById('plan-rej-pct').value),
-        partPlans[partKey] = {
-        sched: parseInt(document.getElementById('plan-schedule').value),
-        days: parseInt(document.getElementById('plan-days').value),
-        fg: parseInt(document.getElementById('plan-fg').value),
-        wip: parseInt(document.getElementById('plan-wip').value),
-        casting: parseInt(document.getElementById('plan-casting').value),
-        rejPct: parseFloat(document.getElementById('plan-rej-pct').value),
-        lineType: document.querySelector('input[name="plan-line-type"]:checked').value,
-        startDate: document.getElementById('plan-start-date').value,
-        endDate: document.getElementById('plan-end-date').value,
+        lineType: document.querySelector('input[name="plan-line-type"]:checked')?.value || 'Multi',
+        startDate: document.getElementById('plan-start-date')?.value || '',
+        endDate: document.getElementById('plan-end-date')?.value || '',
         runMode: document.querySelector('input[name="common-run-mode"]:checked')?.value || 'Continuous',
-        gapDays: parseInt(document.getElementById('plan-gap-days').value) || 0,
-        seqOrder: parseInt(document.getElementById('plan-seq-order').value) || 1,
-        locked: true,
-        savedAt: new Date().toISOString().slice(0, 10)
-      };
+        gapDays: parseInt(document.getElementById('plan-gap-days')?.value) || 0,
+        seqOrder: parseInt(document.getElementById('plan-seq-order')?.value) || 1,
         locked: true,
         savedAt: new Date().toISOString().slice(0, 10)
       };
