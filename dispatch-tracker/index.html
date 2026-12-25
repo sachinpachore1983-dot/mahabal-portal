@@ -162,7 +162,57 @@
     </section>
 
     <!-- 2. PLANT HEAD MONTHLY PLANNING -->
-    <section id="view-plant" class="view-section hidden space-y-4">
+   <!-- 1. Line Type Selection -->
+          <div class="col-span-2 sm:col-span-4 grid grid-cols-3 gap-2 bg-slate-100 p-2 rounded-xl border border-slate-300">
+            <label class="flex items-center space-x-1.5 cursor-pointer font-extrabold text-teal-900 text-[11px] bg-white p-2 rounded-lg border">
+              <input type="radio" name="plan-line-type" value="Common" onchange="onPlanLineTypeChange()">
+              <span>Common Line (अनेक पार्ट्स)</span>
+            </label>
+            <label class="flex items-center space-x-1.5 cursor-pointer font-extrabold text-indigo-900 text-[11px] bg-white p-2 rounded-lg border">
+              <input type="radio" name="plan-line-type" value="Multi" onchange="onPlanLineTypeChange()" checked>
+              <span>Multi Line (३८२ सारखी)</span>
+            </label>
+            <label class="flex items-center space-x-1.5 cursor-pointer font-extrabold text-emerald-900 text-[11px] bg-white p-2 rounded-lg border">
+              <input type="radio" name="plan-line-type" value="Dedicated" onchange="onPlanLineTypeChange()">
+              <span>Dedicated Line (१ लाइन - १ पार्ट)</span>
+            </label>
+          </div>
+
+          <!-- 2. Plan Start Date & End Date -->
+          <div class="col-span-2 sm:col-span-2">
+            <label class="block font-bold mb-1 text-blue-900">प्लॅन सुरुवात दिनांक (From Date)</label>
+            <input type="date" id="plan-start-date" onchange="calcWorkingDaysFromRange(); previewPartPlanMath();" required class="w-full bg-blue-50 border border-blue-300 rounded-xl p-2 font-bold">
+          </div>
+          <div class="col-span-2 sm:col-span-2">
+            <label class="block font-bold mb-1 text-blue-900">प्लॅन शेवट दिनांक (To Date)</label>
+            <input type="date" id="plan-end-date" onchange="calcWorkingDaysFromRange(); previewPartPlanMath();" required class="w-full bg-blue-50 border border-blue-300 rounded-xl p-2 font-bold">
+          </div>
+
+          <!-- 3. Common Line Run Mode (Continuous vs Interrupted) -->
+          <div id="plan-common-run-box" class="hidden col-span-2 sm:col-span-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-teal-50 border border-teal-300 p-3 rounded-xl">
+            <div class="sm:col-span-2">
+              <label class="block font-extrabold text-teal-900 mb-1">Common Line Run Mode निवडा:</label>
+              <div class="flex gap-3">
+                <label class="flex items-center space-x-1.5 cursor-pointer font-bold bg-white px-3 py-1.5 rounded-lg border">
+                  <input type="radio" name="common-run-mode" value="Continuous" onchange="toggleRunGapInput()" checked>
+                  <span>Continuous Run (एकामागून एक)</span>
+                </label>
+                <label class="flex items-center space-x-1.5 cursor-pointer font-bold bg-white px-3 py-1.5 rounded-lg border">
+                  <input type="radio" name="common-run-mode" value="Interrupted" onchange="toggleRunGapInput()">
+                  <span>Interrupted Run (दिवसांचा गॅप)</span>
+                </label>
+              </div>
+            </div>
+            <div id="run-gap-days-wrapper" class="hidden">
+              <label class="block font-extrabold text-rose-800 mb-1">गॅपचे दिवस (Gap Days):</label>
+              <input type="number" id="plan-gap-days" oninput="previewPartPlanMath()" min="1" value="1" class="w-full bg-white border border-rose-400 rounded-xl p-2 font-bold">
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block font-bold text-teal-900 mb-1">पार्टचा क्रम (Sequence Order - १ ला कोणता, २ रा कोणता):</label>
+              <input type="number" id="plan-seq-order" min="1" value="1" class="w-28 bg-white border border-teal-400 rounded-xl p-2 font-bold">
+              <span class="text-[10px] text-teal-700 ml-2">उदा. पहिल्या पार्टसाठी 1, दुसऱ्या पार्टसाठी 2</span>
+            </div>
+          </div> <section id="view-plant" class="view-section hidden space-y-4">
       <h2 class="text-base sm:text-lg font-extrabold text-slate-800">Plant Head - Part-wise Combined Planning (सर्व Cells एकत्रित)</h2>
 
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
@@ -484,6 +534,30 @@
 
             <div>
               <label class="block text-[10px] font-bold text-indigo-800">Cell No (Multiple Cells) *</label>
+              <div>
+              <label class="block text-[10px] font-bold text-teal-800">Line Type (प्रकार) *</label>
+              <select id="m-line-type" onchange="toggleMasterLineType()" class="w-full bg-teal-50 border border-teal-300 rounded-xl p-2 font-bold text-teal-950">
+                <option value="Dedicated">Dedicated Line (१ लाइन - १ पार्ट)</option>
+                <option value="Multi">Multi Line (१ पार्ट - अनेक लाइन्स)</option>
+                <option value="Common">Common Line (अनेक पार्ट्स - १ लाइन)</option>
+              </select>
+            </div>
+
+            <!-- Common Line साठी अतिरिक्त रकाने -->
+            <div id="m-common-line-wrapper" class="hidden col-span-2 sm:col-span-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-teal-50 border border-teal-300 p-2.5 rounded-xl">
+              <div>
+                <label class="block text-[10px] font-extrabold text-teal-900 mb-1">Common Line चे नाव / ग्रुप</label>
+                <input type="text" id="m-common-line-group" placeholder="उदा. VMC-Line-1" class="w-full bg-white border border-teal-400 rounded-xl p-2 font-bold">
+              </div>
+              <div>
+                <label class="block text-[10px] font-extrabold text-teal-900 mb-1">Changeover Time (मिनिटे)</label>
+                <input type="number" id="m-changeover-time" min="0" value="30" class="w-full bg-white border border-teal-400 rounded-xl p-2 font-bold">
+              </div>
+              <div>
+                <label class="block text-[10px] font-extrabold text-teal-900 mb-1">एकूण पार्ट संख्या (Total Parts)</label>
+                <input type="number" id="m-total-parts" min="1" value="2" class="w-full bg-white border border-teal-400 rounded-xl p-2 font-bold">
+              </div>
+            </div>
               <select id="m-cell-select" onchange="toggleCellNoInput()" class="w-full bg-indigo-50 border border-indigo-300 rounded-xl p-2 font-bold text-indigo-950">
                 <option value="Not Applicable">Not Applicable</option>
                 <option value="Applicable">Applicable (Cell No द्या)</option>
@@ -756,6 +830,11 @@
         input.value = 'Not Applicable';
         input.required = false;
       }
+    }
+    function toggleMasterLineType() {
+      const type = document.getElementById('m-line-type').value;
+      const wrap = document.getElementById('m-common-line-wrapper');
+      wrap.classList.toggle('hidden', type !== 'Common');
     }
 
     function syncCommonCastingDefault() {
@@ -1067,6 +1146,43 @@
       document.getElementById('plan-preview-box').innerHTML = html;
     }
 
+    function onPlanLineTypeChange() {
+      const selectedType = document.querySelector('input[name="plan-line-type"]:checked').value;
+      document.getElementById('plan-common-run-box').classList.toggle('hidden', selectedType !== 'Common');
+
+      // Filter Part dropdown based on selected Line Type
+      const grouped = getGroupedParts().filter(g => {
+        const lType = g.lines[0]?.lineType || (g.lines.length > 1 ? 'Multi' : 'Dedicated');
+        return lType === selectedType;
+      });
+      document.getElementById('plan-part').innerHTML = grouped.map(g => {
+        const cellList = g.lines.map(x => (x.cellNo && x.cellNo !== 'Not Applicable') ? x.cellNo : 'Main').join(', ');
+        return `<option value="${g.partKey}">${g.name} (${g.partNo}) — [${cellList}] (Cap: ${g.totalCapacity})</option>`;
+      }).join('') || '<option value="">या प्रकाराचा कोणताही पार्ट Master मध्ये नाही</option>';
+
+      loadExistingPartPlan();
+    }
+
+    function toggleRunGapInput() {
+      const mode = document.querySelector('input[name="common-run-mode"]:checked').value;
+      document.getElementById('run-gap-days-wrapper').classList.toggle('hidden', mode !== 'Interrupted');
+      previewPartPlanMath();
+    }
+
+    function calcWorkingDaysFromRange() {
+      const startStr = document.getElementById('plan-start-date').value;
+      const endStr = document.getElementById('plan-end-date').value;
+      if (!startStr || !endStr) return;
+
+      let count = 0;
+      let cur = new Date(startStr);
+      const end = new Date(endStr);
+      while (cur <= end) {
+        if (cur.getDay() !== 2) count++; // Tuesday weekly off सोडून
+        cur.setDate(cur.getDate() + 1);
+      }
+      document.getElementById('plan-days').value = Math.max(1, count);
+    }
     function savePartPlan(e) {
       e.preventDefault();
       if (currentUser.role !== 'ProdHead' && currentUser.role !== 'ADMIN') {
@@ -1093,6 +1209,22 @@
         wip: parseInt(document.getElementById('plan-wip').value),
         casting: parseInt(document.getElementById('plan-casting').value),
         rejPct: parseFloat(document.getElementById('plan-rej-pct').value),
+        partPlans[partKey] = {
+        sched: parseInt(document.getElementById('plan-schedule').value),
+        days: parseInt(document.getElementById('plan-days').value),
+        fg: parseInt(document.getElementById('plan-fg').value),
+        wip: parseInt(document.getElementById('plan-wip').value),
+        casting: parseInt(document.getElementById('plan-casting').value),
+        rejPct: parseFloat(document.getElementById('plan-rej-pct').value),
+        lineType: document.querySelector('input[name="plan-line-type"]:checked').value,
+        startDate: document.getElementById('plan-start-date').value,
+        endDate: document.getElementById('plan-end-date').value,
+        runMode: document.querySelector('input[name="common-run-mode"]:checked')?.value || 'Continuous',
+        gapDays: parseInt(document.getElementById('plan-gap-days').value) || 0,
+        seqOrder: parseInt(document.getElementById('plan-seq-order').value) || 1,
+        locked: true,
+        savedAt: new Date().toISOString().slice(0, 10)
+      };
         locked: true,
         savedAt: new Date().toISOString().slice(0, 10)
       };
@@ -1749,6 +1881,13 @@
         plant: document.getElementById('m-plant').value.trim(),
         rate: parseInt(document.getElementById('m-rate').value),
         commonCast: commonName,
+        rate: parseInt(document.getElementById('m-rate').value),
+        commonCast: commonName,
+        lineType: document.getElementById('m-line-type').value,
+        commonLineGroup: document.getElementById('m-common-line-group').value.trim(),
+        changeoverMin: parseInt(document.getElementById('m-changeover-time').value) || 0,
+        totalPartsOnLine: parseInt(document.getElementById('m-total-parts').value) || 1,
+        prodSup: document.getElementById('m-prod-sup').value.trim(),
         prodSup: document.getElementById('m-prod-sup').value.trim(),
         prodSupPhone: document.getElementById('m-prod-sup-phone').value.trim(),
         prodHead: document.getElementById('m-prod-head').value.trim(),
@@ -1784,6 +1923,15 @@
       document.getElementById('m-customer').value = l.customer;
       document.getElementById('m-plant').value = l.plant;
       document.getElementById('m-rate').value = l.rate;
+      document.getElementById('m-rate').value = l.rate;
+
+      document.getElementById('m-line-type').value = l.lineType || 'Dedicated';
+      document.getElementById('m-common-line-group').value = l.commonLineGroup || '';
+      document.getElementById('m-changeover-time').value = l.changeoverMin || 0;
+      document.getElementById('m-total-parts').value = l.totalPartsOnLine || 1;
+      toggleMasterLineType();
+
+      if (l.cellNo && l.cellNo !== 'Not Applicable') {
 
       if (l.cellNo && l.cellNo !== 'Not Applicable') {
         document.getElementById('m-cell-select').value = 'Applicable';
@@ -1923,16 +2071,22 @@
             const isTuesday = new Date(year, month - 1, d).getDay() === 2;
             const dayEntries = entries.filter(e => e.date === dateStr && isEntryForLine(e, l));
 
-            const cPlan = (cellPlan && !isTuesday) ? cellPlan.dailyCastingReq : 0;
+            const pKey = getPartGroupKey(l);
+            const fullPlan = partPlans[pKey];
+            const withinRange = (!fullPlan || !fullPlan.startDate || !fullPlan.endDate)
+              ? true
+              : (dateStr >= fullPlan.startDate && dateStr <= fullPlan.endDate);
+
+            const cPlan = (cellPlan && !isTuesday && withinRange) ? cellPlan.dailyCastingReq : 0;
+            const pPlan = (cellPlan && !isTuesday && withinRange) ? cellPlan.dailyProdTarget : 0;
+            const dPlan = (cellPlan && !isTuesday && withinRange) ? cellPlan.dailyDispatchTarget : 0;
             const cVal = dayEntries.reduce((s, e) => s + (e.incoming || 0), 0);
-            const pPlan = (cellPlan && !isTuesday) ? cellPlan.dailyProdTarget : 0;
             const pAct = dayEntries.reduce((s, e) => s + (e.prodQty || 0), 0);
             const pkAct = dayEntries.reduce((s, e) => s + (e.packedQty || 0), 0);
             const lHrs = parseFloat((dayEntries.reduce((s, e) => s + (e.totalLossMin || 0), 0) / 60).toFixed(1));
             const mRej = dayEntries.reduce((s, e) => s + (e.machRej || 0), 0);
             const fRej = dayEntries.reduce((s, e) => s + (e.fdyRej || 0), 0);
             const hQty = dayEntries.reduce((s, e) => s + (e.holdQty || 0), 0);
-            const dPlan = (cellPlan && !isTuesday) ? cellPlan.dailyDispatchTarget : 0;
             const dAct = dayEntries.reduce((s, e) => s + (e.dispQty || 0), 0);
 
             cellMetrics.castPlan[d] = cPlan;
