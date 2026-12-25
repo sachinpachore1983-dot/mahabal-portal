@@ -201,6 +201,35 @@
             <label class="block font-bold text-indigo-800 mb-1">Rejection % (Auto Trend)</label>
             <input type="number" id="plan-rej-pct" oninput="previewPartPlanMath()" min="0" max="100" step="0.1" value="0" required class="w-full bg-indigo-50 border border-indigo-300 text-indigo-950 rounded-xl p-2.5 font-extrabold">
           </div>
+          <div class="col-span-2 sm:col-span-4 grid grid-cols-2 sm:grid-cols-4 gap-3 bg-indigo-50/70 p-3 rounded-xl border border-indigo-200">
+            <div>
+              <label class="block font-bold text-indigo-900 mb-1">Line Type (निवडा)</label>
+              <div class="flex flex-wrap gap-2 pt-1 text-[11px] font-bold">
+                <label class="flex items-center gap-1"><input type="radio" name="plan-line-type" value="Dedicated" checked onchange="togglePlanRunMode()"> Dedicated</label>
+                <label class="flex items-center gap-1"><input type="radio" name="plan-line-type" value="Multi" onchange="togglePlanRunMode()"> Multi</label>
+                <label class="flex items-center gap-1"><input type="radio" name="plan-line-type" value="Common" onchange="togglePlanRunMode()"> Common</label>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-indigo-900 mb-1">Start Date (From)</label>
+              <input type="date" id="plan-start-date" class="w-full bg-white border border-indigo-300 rounded-xl p-2 font-bold">
+            </div>
+            <div>
+              <label class="block font-bold text-indigo-900 mb-1">End Date (To)</label>
+              <input type="date" id="plan-end-date" class="w-full bg-white border border-indigo-300 rounded-xl p-2 font-bold">
+            </div>
+            <div id="plan-common-options" class="hidden space-y-1">
+              <label class="block font-bold text-purple-900">Run Mode (Common Line)</label>
+              <div class="flex gap-2 text-[11px] font-bold">
+                <label class="flex items-center gap-1"><input type="radio" name="common-run-mode" value="Continuous" checked onchange="toggleGapDaysInput()"> Continuous</label>
+                <label class="flex items-center gap-1"><input type="radio" name="common-run-mode" value="Interrupted" onchange="toggleGapDaysInput()"> Interrupted</label>
+              </div>
+              <div id="plan-gap-wrapper" class="hidden flex gap-1 pt-1">
+                <input type="number" id="plan-gap-days" min="0" value="0" placeholder="Gap Days" class="w-1/2 bg-white border rounded-lg p-1 text-[11px] font-bold">
+                <input type="number" id="plan-seq-order" min="1" value="1" placeholder="Seq" class="w-1/2 bg-white border rounded-lg p-1 text-[11px] font-bold">
+              </div>
+            </div>
+          </div>
 
           <div id="plan-preview-box" class="col-span-2 sm:col-span-4 bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-1.5 text-xs">
             <p class="font-bold text-slate-500">Part निवडून आकडे टाकल्यावर येथे सर्व Cells ची Total Capacity व प्लॅन दिसेल...</p>
@@ -1081,6 +1110,18 @@
 
       document.getElementById('plan-preview-box').innerHTML = html;
     }
+    function togglePlanRunMode() {
+      const type = document.querySelector('input[name="plan-line-type"]:checked')?.value;
+      const box = document.getElementById('plan-common-options');
+      if (box) box.classList.toggle('hidden', type !== 'Common');
+      toggleGapDaysInput();
+    }
+
+    function toggleGapDaysInput() {
+      const mode = document.querySelector('input[name="common-run-mode"]:checked')?.value;
+      const gapBox = document.getElementById('plan-gap-wrapper');
+      if (gapBox) gapBox.classList.toggle('hidden', mode !== 'Interrupted');
+    }
 
     function savePartPlan(e) {
       e.preventDefault();
@@ -1089,17 +1130,35 @@
         return;
       }
       const partKey = document.getElementById('plan-part').value;
+      const existingPlan = partPlans[partKey];
+
+      if (existingPlan) {
+        const pwd = prompt('हा मासिक प्लॅन आधीच सेव्ह (Locked) आहे.\nअपडेट करण्यासाठी Admin Approval पासवर्ड टाका (ADMIN@2026):');
+        if (pwd !== 'ADMIN@2026') {
+          alert('चुकीचा पासवर्ड! Admin मंजुरीशिवाय प्लॅन बदलता येणार नाही.');
+          return;
+        }
+      }
+
       partPlans[partKey] = {
         sched: parseInt(document.getElementById('plan-schedule').value),
         days: parseInt(document.getElementById('plan-days').value),
         fg: parseInt(document.getElementById('plan-fg').value),
         wip: parseInt(document.getElementById('plan-wip').value),
         casting: parseInt(document.getElementById('plan-casting').value),
-        rejPct: parseFloat(document.getElementById('plan-rej-pct').value)
+        rejPct: parseFloat(document.getElementById('plan-rej-pct').value),
+        lineType: document.querySelector('input[name="plan-line-type"]:checked')?.value || 'Dedicated',
+        startDate: document.getElementById('plan-start-date')?.value || '',
+        endDate: document.getElementById('plan-end-date')?.value || '',
+        runMode: document.querySelector('input[name="common-run-mode"]:checked')?.value || 'Continuous',
+        gapDays: parseInt(document.getElementById('plan-gap-days')?.value) || 0,
+        seqOrder: parseInt(document.getElementById('plan-seq-order')?.value) || 1,
+        locked: true,
+        savedAt: new Date().toISOString().slice(0, 10)
       };
       pushMasterToCloud();
       renderAll();
-      alert('या पार्टचा (सर्व Cells सह) मासिक प्लॅन सेव्ह झाला!');
+      alert('या पार्टचा मासिक प्लॅन यशस्वीरीत्या सेव्ह आणि लॉक झाला!');
     }
 
     function getCellPlanShare(l) {
