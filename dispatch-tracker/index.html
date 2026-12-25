@@ -1994,16 +1994,22 @@
             const isTuesday = new Date(year, month - 1, d).getDay() === 2;
             const dayEntries = entries.filter(e => e.date === dateStr && isEntryForLine(e, l));
 
-            const cPlan = (cellPlan && !isTuesday) ? cellPlan.dailyCastingReq : 0;
+            const pKey = getPartGroupKey(l);
+            const fullPlan = partPlans[pKey];
+            const withinRange = (!fullPlan || !fullPlan.startDate || !fullPlan.endDate)
+              ? true
+              : (dateStr >= fullPlan.startDate && dateStr <= fullPlan.endDate);
+
+            const cPlan = (cellPlan && !isTuesday && withinRange) ? cellPlan.dailyCastingReq : 0;
+            const pPlan = (cellPlan && !isTuesday && withinRange) ? cellPlan.dailyProdTarget : 0;
+            const dPlan = (cellPlan && !isTuesday && withinRange) ? cellPlan.dailyDispatchTarget : 0;
             const cVal = dayEntries.reduce((s, e) => s + (e.incoming || 0), 0);
-            const pPlan = (cellPlan && !isTuesday) ? cellPlan.dailyProdTarget : 0;
-            const pAct = dayEntries.reduce((s, e) => s + (e.prodQty || 0), 0);
+                        const pAct = dayEntries.reduce((s, e) => s + (e.prodQty || 0), 0);
             const pkAct = dayEntries.reduce((s, e) => s + (e.packedQty || 0), 0);
             const lHrs = parseFloat((dayEntries.reduce((s, e) => s + (e.totalLossMin || 0), 0) / 60).toFixed(1));
             const mRej = dayEntries.reduce((s, e) => s + (e.machRej || 0), 0);
             const fRej = dayEntries.reduce((s, e) => s + (e.fdyRej || 0), 0);
             const hQty = dayEntries.reduce((s, e) => s + (e.holdQty || 0), 0);
-            const dPlan = (cellPlan && !isTuesday) ? cellPlan.dailyDispatchTarget : 0;
             const dAct = dayEntries.reduce((s, e) => s + (e.dispQty || 0), 0);
 
             cellMetrics.castPlan[d] = cPlan;
